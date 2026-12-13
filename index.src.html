@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamagotchi Paradise Patcher - Petting Game and Golden Peaches</title>
+<style>
+  :root { --bg: #f6f3fb; --card: #fffdff; --ink: #2a2433; --dim: #6f6780; --line: #ddd5ea; --acc: #8a5bd6; --acc2: #d9c8f6; --bad: #b3412e; --ok: #2f7d4a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #18151e; --card: #221e2b; --ink: #ece7f5; --dim: #a59cb8; --line: #3a3348; --acc: #b592f2; --acc2: #5a3f8f; --bad: #ef8a76; --ok: #8fce9d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 700px; margin: 0 auto; padding: 32px 18px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h1 span { color: var(--acc); }
+  p.lead { color: var(--dim); margin: 0 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step > .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--acc2); color: var(--ink); font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+  .step > div { flex: 1; min-width: 0; }
+  .t { font-weight: 600; display: block; }
+  small { color: var(--dim); display: block; margin: 2px 0 8px; }
+  input[type=file] { width: 100%; font: inherit; color: inherit; }
+  .st { font-size: .9rem; margin-top: 6px; min-height: 1.3em; overflow-wrap: anywhere; }
+  .st.ok { color: var(--ok); } .st.bad { color: var(--bad); }
+  .opt { display: flex; gap: 10px; align-items: flex-start; }
+  .opt input { flex: none; margin-top: 5px; width: 18px; height: 18px; accent-color: var(--acc); }
+  .opt label { flex: 1; min-width: 0; }
+  .feat { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .feat:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .sub { margin: 8px 0 0 28px; }
+  button { font: inherit; font-weight: 700; padding: 12px 20px; border-radius: 10px; border: 0; background: var(--acc); color: #fff; cursor: pointer; width: 100%; }
+  @media (prefers-color-scheme: dark) { button { color: #18151e; } }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--acc2); outline-offset: 2px; }
+  pre { margin: 12px 0 0; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font: .85rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  a.dl { display: block; text-align: center; margin-top: 12px; padding: 12px; border-radius: 10px; border: 2px solid var(--acc); color: var(--ink); font-weight: 700; text-decoration: none; }
+  ul { margin: 6px 0 0; padding-left: 20px; color: var(--dim); font-size: .92rem; }
+  footer { color: var(--dim); font-size: .85rem; margin-top: 22px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tamagotchi Paradise <span>Patcher</span></h1>
+  <p class="lead">Adds the petting minigame from the Tamagotchi MyLab to any Paradise ROM, and/or adds Golden Peach access to Sky, Land, Water, and Jade Forest ROMs. BYO ROMs.</p>
+
+  <div class="card step"><div class="num">1</div><div>
+    <label class="t" for="ft">ROM to patch</label>
+    <small>The ROM of any Tamagotchi Paradise: Land, Water, Sky, Jade Forest, Tropical, Glacier or Neon Planets.</small>
+    <input type="file" id="ft" accept=".bin,.BIN">
+    <div class="st" id="st" role="status"></div>
+  </div></div>
+
+  <div class="card step"><div class="num">2</div><div>
+    <span class="t">What to add</span>
+    <small>feed me ROMs</small>
+
+    <div class="feat">
+      <div class="opt"><input type="checkbox" id="pet" checked><label for="pet"><span class="t">Petting minigame</span>
+        <small>Pet your tamas! Adds the petting minigame from MyLab into your Tamagotchi Paradise pet-level menu. Win the minigame and increase happiness by 10.</small></label></div>
+      <div class="st" id="pnote" role="status"></div>
+      <div class="sub" id="pbox">
+        <label class="t" for="fm">MyLab ROM</label>
+        <small>A dump of the Tamagotchi MyLab firmware. Needed as a donor for assets. WARNING: this has only been tested with the publicly available ROM. If you are using a different one and experience any problems, please file an issue on Github. Also, if using a different ROM, please test in <a href="https://infinition.github.io/capybara/">Capybara emulator</a> before flashing to a device.</small>
+        <input type="file" id="fm" accept=".bin,.BIN">
+        <div class="st" id="sm" role="status"></div>
+      </div>
+      <div class="sub opt" id="prmbox" hidden><input type="checkbox" id="petrm"><label for="petrm"><span class="t">Remove PET from this ROM</span>
+        <small>Puts the menu and the code area back exactly as they were before PET was added.</small></label></div>
+    </div>
+
+    <div class="feat">
+      <div class="opt"><input type="checkbox" id="peach" checked><label for="peach"><span class="t">Golden Peach</span>
+        <small>For Land, Water, Sky and Jade Forest. Adds the ability to get Golden Peaches from Egg Hunts. Eating a Golden Peach removes a care mistake.</small></label></div>
+      <div class="st" id="gnote" role="status"></div>
+      <div class="sub" id="gbox">
+        <label class="t" for="fd">Tropical or Glacier dump</label>
+        <small>Donor firmware of Tropical or Glacier, so we can copy over the Golden Peaches. Not tested with Neon Planets.</small>
+        <input type="file" id="fd" accept=".bin,.BIN">
+        <div class="st" id="sd" role="status"></div>
+        <div class="opt"><input type="checkbox" id="odds" checked><label for="odds"><span class="t">Use the 50% chance on max stats.</span>
+          <small>With your tama fully happy, you get 9 eggs (and a Golden Peach) 50% of the time (like Tropical / Glacier) instead of 10%.</small></label></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="card step"><div class="num">3</div><div>
+    <button id="go" disabled>Patch ROM</button>
+    <div class="st" id="why" role="status"></div>
+    <pre id="log" hidden></pre>
+    <a class="dl" id="dl" hidden></a>
+  </div></div>
+
+  <div class="card">
+    <strong>Good to know</strong>
+    <ul>
+      <li>Keep a backup of your original dump AND save. Although I have done my best to test everything on both <a href="https://infinition.github.io/capybara/">Capybara emulator</a> and on a physical device, there may be edge cases that I haven't tested. Report any issues on Github.</li>
+      <li>Putting an already-patched ROM into the tool won't hurt anything. Your previous edits will be left alone.</li>
+      <li>ROMs edited with ParaLab or Paramix Studio are fine, this tool is designed with compatibility in mind. Other edits may cause the file to be rejected - again, if this happens, please report to Github.</li>
+      <li>This tool was developed with the assistance of AI, with human oversight and testing.</li>
+    </ul>
+  </div>
+  <footer>Unofficial fan tool, GPL-3.0. Not affiliated with Bandai. Credits: <a href="https://github.com/GMMan/tama-para-research/">GMMan (tama-para-research)</a>, <a href="https://mameise.github.io/Paramix-Studio/">mameise (Paramix Studio)</a>, <a href="https://x43x61x69.github.io/ParaLab/">x43x61x69 (Paralab)</a>. <a href="https://github.com/flibberty-gibbet/paradise-patcher">Source code and issue reports on GitHub</a>.</footer>
+</main>
+<script>/*GP*/</script>
+<script>/*PET*/</script>
+<script>
+const GP = self.GoldenPeach, PET = self.PetPort;
+const GP_P = /*GP_PROFILES*/null, GP_H = /*GP_HELPER*/null, PET_P = /*PET_PROFILES*/null, PET_R = /*PET_RECIPE*/null;
+const $ = (id) => document.getElementById(id);
+const say = (el, cls, text) => { el.className = 'st' + (cls ? ' ' + cls : ''); el.textContent = text; };
+const F = { t: null, m: null, d: null };      // target, mylab, tropical/glacier: { name, rom, pet, gp }
+let url = null;
+
+async function load(input) {
+  const f = input.files[0]; if (!f) return null;
+  const rom = new Uint8Array(await f.arrayBuffer());
+  return { name: f.name, rom, pet: PET.inspect(rom), gp: GP.inspect(rom, GP_P) };
+}
+// what the page can do with what is loaded. no dom in here
+function plan(F, want) {
+  const p = { target: null, pet: 'none', peach: 'none', steps: [], why: '' };
+  const t = F.t;
+  if (!t) { p.why = 'Pick the ROM to patch first.'; return p; }
+  if (!t.pet.edition) { p.target = t.pet.donor ? 'That is a MyLab dump. It goes in the PET box below.' : 'This is not a 16 MB Tamagotchi Paradise dump.'; p.why = 'The ROM to patch is not usable.'; return p; }
+  // pet: add | update | have (same version inside) | newer
+  p.pet = !t.pet.installed ? 'add' : t.pet.installed < PET.VERSION ? 'update' : t.pet.installed === PET.VERSION ? 'have' : 'newer';
+  // peach: add | have | builtin (tropical / glacier) | no (neon, or code this tool does not know)
+  p.peach = t.gp.ok && t.gp.installed ? 'have' : t.gp.ok && t.gp.donor ? 'builtin' : t.gp.ok && t.gp.family ? 'add' : 'no';
+  const need = [];
+  if (want.peach && p.peach === 'add') { if (F.d && F.d.gp.ok && F.d.gp.donor) p.steps.push('peach'); else need.push('a Tropical or Glacier dump'); }
+  if (want.pet && (p.pet === 'add' || p.pet === 'update')) { if (F.m && F.m.pet.donor) p.steps.push('pet'); else need.push('a MyLab dump'); }
+  if (want.petrm && p.pet === 'have') p.steps.push('petrm');
+  if (need.length) { p.steps = []; p.why = 'Still needed: ' + need.join(' and ') + '.'; }
+  else if (!p.steps.length) p.why = 'Nothing to do: tick something this ROM does not have yet.';
+  return p;
+}
+function refresh() {
+  const p = plan(F, { pet: $('pet').checked, peach: $('peach').checked, petrm: $('petrm').checked }), t = F.t;
+  if (!t) say($('st'), '', '');
+  else if (p.target) say($('st'), 'bad', p.target);
+  else say($('st'), 'ok', 'Looks good: ' + t.pet.label + (p.pet !== 'add' ? ', PET version ' + t.pet.installed + ' inside' : '') + (p.peach === 'have' ? ', Golden Peach inside' : ''));
+  const known = t && !p.target;
+  // pet
+  const canPet = !known || p.pet === 'add' || p.pet === 'update';
+  $('pet').disabled = !canPet; $('pbox').hidden = !canPet || !$('pet').checked; $('prmbox').hidden = !(known && p.pet === 'have');
+  say($('pnote'), '', !known ? '' : p.pet === 'update' ? 'This ROM has an older PET (version ' + t.pet.installed + '). It will be updated.'
+    : p.pet === 'have' ? 'Already in this ROM.' : p.pet === 'newer' ? 'This ROM has a newer PET than this page knows. Left alone.' : '');
+  if (F.m) say($('sm'), F.m.pet.donor ? 'ok' : 'bad', F.m.pet.donor ? 'Looks good: MyLab' : 'This is not a MyLab dump' + (F.m.pet.label ? ' (it looks like ' + F.m.pet.label + ').' : '.'));
+  else say($('sm'), '', '');
+  // peach
+  const canPeach = !known || p.peach === 'add';
+  $('peach').disabled = !canPeach; $('gbox').hidden = !canPeach || !$('peach').checked;
+  say($('gnote'), '', !known ? '' : p.peach === 'have' ? 'Already in this ROM.' : p.peach === 'builtin' ? 'Tropical and Glacier have Golden Peaches built in.'
+    : p.peach === 'no' ? (t.pet.edition === 7 ? 'Not available for Neon Planets.' : 'Not available: this firmware is not one the Golden Peach patch knows.') : '');
+  if (F.d) { const ok = F.d.gp.ok && F.d.gp.donor; say($('sd'), ok ? 'ok' : 'bad', ok ? 'Looks good: ' + F.d.gp.label : 'The donor has to be Tropical or Glacier' + (F.d.pet.label ? ' (this looks like ' + F.d.pet.label + ').' : '.')); }
+  else say($('sd'), '', '');
+  $('go').disabled = !p.steps.length; $('go').textContent = p.steps.length === 1 && p.steps[0] === 'petrm' ? 'Remove PET' : 'Patch ROM';
+  say($('why'), '', p.steps.length ? '' : p.why);
+  return p;
+}
+for (const [id, k] of [['ft', 't'], ['fm', 'm'], ['fd', 'd']]) $(id).addEventListener('change', async (e) => {
+  F[k] = null; try { F[k] = await load(e.target); } catch (err) { F[k] = null; }
+  if (k === 't') $('petrm').checked = false;
+  $('log').hidden = true; $('dl').hidden = true; refresh();
+});
+for (const id of ['pet', 'peach', 'petrm']) $(id).addEventListener('change', refresh);
+$('go').addEventListener('click', () => {
+  const log = $('log'), dl = $('dl'), p = refresh(); log.hidden = false; dl.hidden = true;
+  const lines = []; let rom = F.t.rom, tag = '';
+  try {
+    for (const s of p.steps) {
+      let r;
+      if (s === 'peach') { r = GP.apply(rom, F.d.rom, GP_P, GP_H, { odds: $('odds').checked }); lines.push('Golden Peach:'); tag += '_peach'; }
+      else if (s === 'pet') { r = PET.apply(rom, F.m.rom, PET_P, PET_R); lines.push('PET:'); tag += '_pet'; }
+      else { r = PET.remove(rom, PET_P); lines.push('PET:'); tag += '_nopet'; }
+      r.log.forEach((l) => lines.push('  ' + l)); rom = r.rom;
+    }
+    log.textContent = lines.join('\n') + '\nDone.';
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([rom], { type: 'application/octet-stream' }));
+    const name = F.t.name.replace(/\.bin$/i, '') + tag + '.bin';
+    dl.href = url; dl.download = name; dl.textContent = 'Download ' + name; dl.hidden = false;
+  } catch (e) {
+    const known = e instanceof GP.GpError || e instanceof PET.PetError;
+    log.textContent = lines.concat([(known ? 'Could not patch: ' : 'Unexpected error: ') + e.message, 'Nothing was written.']).join('\n');
+  }
+});
+refresh();
+</script>
+</body>
+</html>

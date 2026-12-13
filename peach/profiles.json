@@ -1,0 +1,284 @@
+{
+ "families": {
+  "gen1": {
+   "label": "Land / Water / Sky",
+   "sites": [
+    {
+     "id": "disp",
+     "off": 136840,
+     "kind": "bl",
+     "orig": "19f002fa",
+     "entry": "disp"
+    },
+    {
+     "id": "h1389",
+     "off": 245820,
+     "kind": "bl",
+     "orig": "20f07af8",
+     "entry": "h1389"
+    },
+    {
+     "id": "odds1",
+     "off": 243820,
+     "kind": "bytes",
+     "orig": "0a28",
+     "new": "3228"
+    },
+    {
+     "id": "odds2",
+     "off": 243932,
+     "kind": "bytes",
+     "orig": "0b28",
+     "new": "3328"
+    },
+    {
+     "id": "eat",
+     "off": 59622,
+     "kind": "bhi",
+     "orig": "00f2cf81",
+     "entry": "heat"
+    },
+    {
+     "id": "any1",
+     "off": 95690,
+     "kind": "bl",
+     "orig": "f7f715fd",
+     "entry": "hany"
+    },
+    {
+     "id": "any2",
+     "off": 235206,
+     "kind": "bl",
+     "orig": "d5f797fc",
+     "entry": "hany"
+    },
+    {
+     "id": "chainA",
+     "off": 225574,
+     "kind": "bl",
+     "orig": "d7f767ff",
+     "entry": "hchain_a"
+    },
+    {
+     "id": "chainB",
+     "off": 236314,
+     "kind": "bl",
+     "orig": "d5f76dfa",
+     "entry": "hchain_b"
+    }
+   ],
+   "slots": {
+    "S_HUNT": 268675729,
+    "S_SETSTATE": 268812597,
+    "S_TIMERSET": 268812625,
+    "S_TWEEN": 268803297,
+    "S_FREE": 268470845,
+    "S_POSX": 268562045,
+    "S_POSY": 268562109,
+    "S_SPRCREATE": 268830201,
+    "S_SETVAL": 268803165,
+    "S_ANIMCB": 268443757,
+    "S_CB": 268500213,
+    "S_LAYOUT": 268879945,
+    "S_GIVE": 268543129,
+    "S_BUTTON": 268455321,
+    "S_SETFIX": 268803597,
+    "S_REQUEST": 268811793,
+    "S_ISPEND": 268496889,
+    "S_CLEARREQ": 268810085,
+    "S_PLAY": 268435497,
+    "S_EATDEF": 268496009,
+    "S_OBJP": 402735292,
+    "S_O_CONT": 48,
+    "S_O_ICON0": 64,
+    "S_O_COUNT": 294,
+    "S_O_FLAG": 292,
+    "S_O_TIMER": 290,
+    "S_O_EGG0": 100,
+    "S_O_IDX0": 296,
+    "S_FAMILY": 1,
+    "S_FIELDP": 402656595,
+    "S_CMP": 402656467,
+    "S_LAY_ICON4": 382,
+    "S_LAY_EGG0": 387,
+    "S_POS_EGG4": 391,
+    "S_ITEM": 6048
+   },
+   "bigegg": [
+    132,
+    133,
+    134,
+    132,
+    133,
+    134
+   ],
+   "eggalt": 0,
+   "siteA": [
+    402735240,
+    32,
+    268661209
+   ],
+   "siteB": [
+    402735276,
+    1332,
+    268671843
+   ],
+   "happy": 1176
+  },
+  "jade": {
+   "label": "Jade Forest",
+   "sites": [
+    {
+     "id": "disp",
+     "off": 144100,
+     "kind": "bl",
+     "orig": "19f0acfb",
+     "entry": "disp"
+    },
+    {
+     "id": "h1389",
+     "off": 253922,
+     "kind": "bl",
+     "orig": "21f0ddfa",
+     "entry": "h1389"
+    },
+    {
+     "id": "odds1",
+     "off": 252110,
+     "kind": "bytes",
+     "orig": "0a28",
+     "new": "3228"
+    },
+    {
+     "id": "odds2",
+     "off": 252222,
+     "kind": "bytes",
+     "orig": "0b28",
+     "new": "3328"
+    },
+    {
+     "id": "eat",
+     "off": 59778,
+     "kind": "bhi",
+     "orig": "00f20682",
+     "entry": "heat"
+    },
+    {
+     "id": "any1",
+     "off": 97870,
+     "kind": "bl",
+     "orig": "f7f759f9",
+     "entry": "hany"
+    },
+    {
+     "id": "any2",
+     "off": 243318,
+     "kind": "bl",
+     "orig": "d3f745fd",
+     "entry": "hany"
+    },
+    {
+     "id": "chainA",
+     "off": 233686,
+     "kind": "bl",
+     "orig": "d6f715f8",
+     "entry": "hchain_a"
+    },
+    {
+     "id": "chainB",
+     "off": 244426,
+     "kind": "bl",
+     "orig": "d3f71bfb",
+     "entry": "hchain_b"
+    }
+   ],
+   "slots": {
+    "S_HUNT": 268683841,
+    "S_SETSTATE": 268826017,
+    "S_TIMERSET": 268826045,
+    "S_TWEEN": 268816697,
+    "S_FREE": 268471289,
+    "S_POSX": 268566977,
+    "S_POSY": 268567041,
+    "S_SPRCREATE": 268843893,
+    "S_SETVAL": 268816565,
+    "S_IMGLOAD": 268437585,
+    "S_ANIMCB": 268443757,
+    "S_CB": 268500593,
+    "S_LAYOUT": 268896021,
+    "S_GIVE": 268545553,
+    "S_BUTTON": 268455589,
+    "S_REQUEST": 268825213,
+    "S_ISPEND": 268497157,
+    "S_CLEARREQ": 268823485,
+    "S_PLAY": 268435497,
+    "S_EATDEF": 268496275,
+    "S_OBJP": 402735292,
+    "S_O_CONT": 84,
+    "S_O_ICON0": 100,
+    "S_O_COUNT": 294,
+    "S_O_FLAG": 292,
+    "S_O_TIMER": 290,
+    "S_O_IMG0": 36,
+    "S_FAMILY": 0,
+    "S_FIELDP": 402656599,
+    "S_CMP": 402656471,
+    "S_EGGTAB": 268968168,
+    "S_LAY_ICON4": 384,
+    "S_POS_IMG4": 393,
+    "S_ITEM": 6048,
+    "S_SIXP": 269475840,
+    "S_SIXMAGIC": 827869523,
+    "S_SIXSET": 402660000
+   },
+   "bigegg": [
+    133,
+    134,
+    136,
+    133,
+    135,
+    136
+   ],
+   "eggalt": 183,
+   "siteA": [
+    402735240,
+    32,
+    268669321
+   ],
+   "siteB": [
+    402735276,
+    1332,
+    268679955
+   ],
+   "happy": 1247
+  }
+ },
+ "donor": {
+  "label": "Tropical / Glacier",
+  "checks": [
+   {
+    "off": 276268,
+    "orig": "4ff4bd50"
+   },
+   {
+    "off": 276262,
+    "orig": "40f20670"
+   },
+   {
+    "off": 254570,
+    "orig": "40f22661"
+   },
+   {
+    "off": 265432,
+    "orig": "40f22661"
+   },
+   {
+    "off": 273746,
+    "orig": "3228"
+   }
+  ],
+  "item": 6048,
+  "pic": 1798,
+  "script": 1574
+ }
+}

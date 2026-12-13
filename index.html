@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamagotchi Paradise Patcher - Petting Game and Golden Peaches</title>
+<style>
+  :root { --bg: #f6f3fb; --card: #fffdff; --ink: #2a2433; --dim: #6f6780; --line: #ddd5ea; --acc: #8a5bd6; --acc2: #d9c8f6; --bad: #b3412e; --ok: #2f7d4a; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #18151e; --card: #221e2b; --ink: #ece7f5; --dim: #a59cb8; --line: #3a3348; --acc: #b592f2; --acc2: #5a3f8f; --bad: #ef8a76; --ok: #8fce9d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+  main { max-width: 700px; margin: 0 auto; padding: 32px 18px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h1 span { color: var(--acc); }
+  p.lead { color: var(--dim); margin: 0 0 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step > .num { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--acc2); color: var(--ink); font-weight: 700; display: grid; place-items: center; font-size: .9rem; }
+  .step > div { flex: 1; min-width: 0; }
+  .t { font-weight: 600; display: block; }
+  small { color: var(--dim); display: block; margin: 2px 0 8px; }
+  input[type=file] { width: 100%; font: inherit; color: inherit; }
+  .st { font-size: .9rem; margin-top: 6px; min-height: 1.3em; overflow-wrap: anywhere; }
+  .st.ok { color: var(--ok); } .st.bad { color: var(--bad); }
+  .opt { display: flex; gap: 10px; align-items: flex-start; }
+  .opt input { flex: none; margin-top: 5px; width: 18px; height: 18px; accent-color: var(--acc); }
+  .opt label { flex: 1; min-width: 0; }
+  .feat { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 14px; }
+  .feat:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .sub { margin: 8px 0 0 28px; }
+  button { font: inherit; font-weight: 700; padding: 12px 20px; border-radius: 10px; border: 0; background: var(--acc); color: #fff; cursor: pointer; width: 100%; }
+  @media (prefers-color-scheme: dark) { button { color: #18151e; } }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--acc2); outline-offset: 2px; }
+  pre { margin: 12px 0 0; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; font: .85rem/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  a.dl { display: block; text-align: center; margin-top: 12px; padding: 12px; border-radius: 10px; border: 2px solid var(--acc); color: var(--ink); font-weight: 700; text-decoration: none; }
+  ul { margin: 6px 0 0; padding-left: 20px; color: var(--dim); font-size: .92rem; }
+  footer { color: var(--dim); font-size: .85rem; margin-top: 22px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tamagotchi Paradise <span>Patcher</span></h1>
+  <p class="lead">Adds the petting minigame from the Tamagotchi MyLab to any Paradise ROM, and/or adds Golden Peach access to Sky, Land, Water, and Jade Forest ROMs. BYO ROMs.</p>
+
+  <div class="card step"><div class="num">1</div><div>
+    <label class="t" for="ft">ROM to patch</label>
+    <small>The ROM of any Tamagotchi Paradise: Land, Water, Sky, Jade Forest, Tropical, Glacier or Neon Planets.</small>
+    <input type="file" id="ft" accept=".bin,.BIN">
+    <div class="st" id="st" role="status"></div>
+  </div></div>
+
+  <div class="card step"><div class="num">2</div><div>
+    <span class="t">What to add</span>
+    <small>feed me ROMs</small>
+
+    <div class="feat">
+      <div class="opt"><input type="checkbox" id="pet" checked><label for="pet"><span class="t">Petting minigame</span>
+        <small>Pet your tamas! Adds the petting minigame from MyLab into your Tamagotchi Paradise pet-level menu. Win the minigame and increase happiness by 10.</small></label></div>
+      <div class="st" id="pnote" role="status"></div>
+      <div class="sub" id="pbox">
+        <label class="t" for="fm">MyLab ROM</label>
+        <small>A dump of the Tamagotchi MyLab firmware. Needed as a donor for assets. WARNING: this has only been tested with the publicly available ROM. If you are using a different one and experience any problems, please file an issue on Github. Also, if using a different ROM, please test in <a href="https://infinition.github.io/capybara/">Capybara emulator</a> before flashing to a device.</small>
+        <input type="file" id="fm" accept=".bin,.BIN">
+        <div class="st" id="sm" role="status"></div>
+      </div>
+      <div class="sub opt" id="prmbox" hidden><input type="checkbox" id="petrm"><label for="petrm"><span class="t">Remove PET from this ROM</span>
+        <small>Puts the menu and the code area back exactly as they were before PET was added.</small></label></div>
+    </div>
+
+    <div class="feat">
+      <div class="opt"><input type="checkbox" id="peach" checked><label for="peach"><span class="t">Golden Peach</span>
+        <small>For Land, Water, Sky and Jade Forest. Adds the ability to get Golden Peaches from Egg Hunts. Eating a Golden Peach removes a care mistake.</small></label></div>
+      <div class="st" id="gnote" role="status"></div>
+      <div class="sub" id="gbox">
+        <label class="t" for="fd">Tropical or Glacier dump</label>
+        <small>Donor firmware of Tropical or Glacier, so we can copy over the Golden Peaches. Not tested with Neon Planets.</small>
+        <input type="file" id="fd" accept=".bin,.BIN">
+        <div class="st" id="sd" role="status"></div>
+        <div class="opt"><input type="checkbox" id="odds" checked><label for="odds"><span class="t">Use the 50% chance on max stats.</span>
+          <small>With your tama fully happy, you get 9 eggs (and a Golden Peach) 50% of the time (like Tropical / Glacier) instead of 10%.</small></label></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="card step"><div class="num">3</div><div>
+    <button id="go" disabled>Patch ROM</button>
+    <div class="st" id="why" role="status"></div>
+    <pre id="log" hidden></pre>
+    <a class="dl" id="dl" hidden></a>
+  </div></div>
+
+  <div class="card">
+    <strong>Good to know</strong>
+    <ul>
+      <li>Keep a backup of your original dump AND save. Although I have done my best to test everything on both <a href="https://infinition.github.io/capybara/">Capybara emulator</a> and on a physical device, there may be edge cases that I haven't tested. Report any issues on Github.</li>
+      <li>Putting an already-patched ROM into the tool won't hurt anything. Your previous edits will be left alone.</li>
+      <li>ROMs edited with ParaLab or Paramix Studio are fine, this tool is designed with compatibility in mind. Other edits may cause the file to be rejected - again, if this happens, please report to Github.</li>
+      <li>This tool was developed with the assistance of AI, with human oversight and testing.</li>
+    </ul>
+  </div>
+  <footer>Unofficial fan tool, GPL-3.0. Not affiliated with Bandai. Credits: <a href="https://github.com/GMMan/tama-para-research/">GMMan (tama-para-research)</a>, <a href="https://mameise.github.io/Paramix-Studio/">mameise (Paramix Studio)</a>, <a href="https://x43x61x69.github.io/ParaLab/">x43x61x69 (Paralab)</a>. <a href="https://github.com/flibberty-gibbet/paradise-patcher">Source code and issue reports on GitHub</a>.</footer>
+</main>
+<script>/*
+ * Golden Peach port for Tamagotchi Paradise: Tropical/Glacier feature -> Land / Water / Sky / Jade Forest.
+ * Works on two dumps the user supplies (target + donor). Nothing from either firmware lives in this file:
+ * assets are copied donor -> target at patch time, new behaviour is our own helper page (helper.s).
+ * Runs in the browser and in node. GPL-3.0-or-later.
+ * Archive / sprite pack / script layout follows GMMan's tama-para-research and what Paramix Studio (mameise) documents.
+ */
+(function (root) {
+'use strict';
+
+const ASSET = 0x111000, XIPF = 0x11000, XIP = 0x10000000, ARC2 = 0x32435241;
+const MAGIC = 0x48435047, VERSION = 1;          // 'GPCH'
+const PAGES = [0x104000, 0x103000, 0x102000, 0x101000, 0x105000, 0x106000, 0x100000];   // helper page candidates
+const ITEM = 6048, REC = 46, PART = 66;
+
+const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+const w16 = (b, o, v) => { b[o] = v & 255; b[o + 1] = (v >>> 8) & 255; };
+const w32 = (b, o, v) => { b[o] = v & 255; b[o + 1] = (v >>> 8) & 255; b[o + 2] = (v >>> 16) & 255; b[o + 3] = (v >>> 24) & 255; };
+const hex = (b, o, n) => Array.from(b.subarray(o, o + n), (x) => x.toString(16).padStart(2, '0')).join('');
+const unhex = (s) => Uint8Array.from(s.match(/../g) || [], (x) => parseInt(x, 16));
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+function concat(parts) { let n = 0; for (const p of parts) n += p.length; const o = new Uint8Array(n); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } return o; }
+const words = (t) => { const a = []; for (let i = 0; i + 1 < t.length; i += 2) a.push(u16(t, i)); return a; };
+const bytes = (a) => { const b = new Uint8Array(2 * a.length); a.forEach((v, i) => w16(b, 2 * i, v)); return b; };
+class GpError extends Error {}
+const fail = (m) => { throw new GpError(m); };
+
+// ---------------------------------------------------------------- containers
+function arc2Parse(b, off) {
+  if (off + 16 > b.length || u32(b, off) !== ARC2) fail('no asset archive at 0x' + off.toString(16));
+  const n = u32(b, off + 12), ents = [];
+  for (let i = 0; i < n; i++) { const e = off + 16 + 16 * i; ents.push({ flags: u32(b, e), offset: u32(b, e + 4), clen: u32(b, e + 8), ulen: u32(b, e + 12) }); }
+  return { chk: u32(b, off + 4), length: u32(b, off + 8), ents };
+}
+function arc2Sum(b, off, length) { let s = 0; for (let i = off + 8; i < off + 16 + length; i++) s = (s + b[i]) >>> 0; return s; }
+const arc2Files = (b, off) => arc2Parse(b, off).ents.map((e) => b.slice(off + e.offset, off + e.offset + e.ulen));
+function arc2Build(files) {
+  let pos = 16 + 16 * files.length; const ents = [], body = [];
+  for (const f of files) {
+    const pad = (4 - pos % 4) % 4; if (pad) { body.push(new Uint8Array(pad)); pos += pad; }
+    const al = f.length + ((4 - f.length % 4) % 4);
+    ents.push([0, pos, al, f.length]); body.push(f); if (al > f.length) body.push(new Uint8Array(al - f.length)); pos += al;
+  }
+  const out = new Uint8Array(pos);
+  w32(out, 0, ARC2); w32(out, 8, pos - 16); w32(out, 12, files.length);
+  ents.forEach((e, i) => e.forEach((v, k) => w32(out, 16 + 16 * i + 4 * k, v)));
+  out.set(concat(body), 16 + 16 * files.length);
+  w32(out, 4, arc2Sum(out, 0, pos - 16));
+  return out;
+}
+// data pack: u32 offsets in words, last one = end
+function dpSplit(d) { const n = u32(d, 0) / 2 - 1, t = []; for (let i = 0; i < n; i++) t.push(d.slice(u32(d, 4 * i) * 2, u32(d, 4 * i + 4) * 2)); return t; }
+function dpJoin(tabs) { const h = new Uint8Array(4 * (tabs.length + 1)); let pos = h.length; tabs.forEach((t, i) => { w32(h, 4 * i, pos / 2); pos += t.length; }); w32(h, 4 * tabs.length, pos / 2); return concat([h, ...tabs]); }
+// sprite pack: u32 byte offsets
+function packSplit(p) { const n = u32(p, 0) / 4, o = []; for (let i = 0; i < n; i++) o.push(u32(p, 4 * i)); return o.map((a, i) => p.slice(a, i + 1 < n ? o[i + 1] : p.length)); }
+function packJoin(es) {
+  let pos = 4 * es.length; const offs = [], parts = [];
+  for (const e of es) { const pad = (4 - pos % 4) % 4; if (pad) { parts.push(new Uint8Array(pad)); pos += pad; } offs.push(pos); parts.push(e); pos += e.length; }
+  const h = new Uint8Array(4 * es.length); offs.forEach((o, i) => w32(h, 4 * i, o));
+  return concat([h, ...parts]);
+}
+
+const FELD_MAGIC = 0x444C4546;
+function menuClaims(rom, end) {
+  const claims = [];
+  for (let p = 0x90000; p < 0x110000; p += 0x1000) {
+    const c = p + 0x140; if (u32(rom, c) !== FELD_MAGIC) continue;
+    const ver = u32(rom, c + 4), at = [u32(rom, c + 8)];
+    if (ver >= 2) at.push(u32(rom, c + 272));
+    if (ver >= 4) at.push(u32(rom, c + 364));
+    if (ver >= 11) at.push(u32(rom, c + 612));
+    if (ver >= 12) at.push(u32(rom, c + 624), u32(rom, c + 632));
+    for (const a of at) if (a >= ASSET && a < rom.length && a % 0x1000 === 0 && a >= (end & ~0xfff)) claims.push(a);
+  }
+  return claims;
+}
+
+/* what else sits in the code area (for the log only; every site we touch is byte-checked anyway) */
+function others(rom) {
+  const found = [], tag = (p, n) => String.fromCharCode(...rom.subarray(p, p + n));
+  for (let p = 0x90000; p < 0x110000; p += 0x1000) {
+    if (u32(rom, p + 0x140) === FELD_MAGIC) found.push('Paramix/ParaLab menu at 0x' + p.toString(16));
+    if (tag(p, 4) === 'PSF1') found.push('ParaLab special food at 0x' + p.toString(16));
+    if (tag(p, 4) === 'KPET') found.push('PET menu patch at 0x' + p.toString(16));
+    if (tag(p + 0x80, 7) === 'ZHLANG0') found.push('ParaLab language patch at 0x' + p.toString(16));
+  }
+  if (u32(rom, 0x10F000) === 0x31584953) found.push('Paramix extra fields (SIX1) at 0x10f000');
+  return found;
+}
+
+function open(rom) {
+  if (rom.length !== 0x1000000) fail('expected a 16 MB flash dump, got ' + rom.length + ' bytes');
+  if (String.fromCharCode(...rom.subarray(0, 8)) !== 'SONIXDEV') fail('not a Paradise flash dump (SONIXDEV header missing)');
+  const R = arc2Parse(rom, ASSET);
+  if (R.ents.length !== 3) fail('unexpected asset archive (' + R.ents.length + ' files)');
+  if (arc2Sum(rom, ASSET, R.length) !== R.chk) fail('asset archive checksum is wrong, bad dump?');
+  const files = arc2Files(rom, ASSET);
+  const end = ASSET + 16 + R.length;
+  let limit = (end + 0xfff) & ~0xfff;
+  const blank = (p) => { for (let i = p; i < p + 0x1000; i++) if (rom[i] !== 0xff) return false; return true; };
+  while (limit < rom.length && blank(limit)) limit += 0x1000;
+  // Paramix/ParaLab menu: its save slots / catalog start right behind the assets, blank until the menu uses them
+  const menu = menuClaims(rom, end); if (menu.length) limit = Math.min(limit, ...menu);
+  return { menu: menu.length > 0, rom, files, tabs: dpSplit(files[0]), entries: packSplit(files[1]), texts: arc2Files(files[2], 0), end, limit };
+}
+const assemble = (A) => arc2Build([dpJoin(A.tabs), packJoin(A.entries), arc2Build(A.texts)]);
+
+// ---------------------------------------------------------------- firmware checks
+function matchFamily(rom, P) {
+  for (const k of Object.keys(P.families)) {
+    const st = P.families[k].sites.map((s) => { const h = hex(rom, XIPF + s.off, s.orig.length / 2); return h === s.orig ? 0 : (s.kind === 'bytes' && h === s.new) ? 1 : 2; });
+    if (st.every((x) => x === 0)) return { family: k, state: 'stock' };
+  }
+  return null;
+}
+const isDonor = (rom, P) => P.donor.checks.every((c) => hex(rom, XIPF + c.off, c.orig.length / 2) === c.orig);
+function findInstall(rom) { for (let p = XIPF; p < ASSET; p += 0x1000) if (u32(rom, p) === MAGIC) return { page: p, version: u32(rom, p + 4) }; return null; }
+function inspect(rom, P) {
+  let a; try { a = open(rom); } catch (e) { return { ok: false, why: e.message }; }
+  const inst = findInstall(rom), fam = matchFamily(rom, P), donor = isDonor(rom, P);
+  return { ok: true, installed: inst, family: fam ? fam.family : null, label: fam ? P.families[fam.family].label : donor ? P.donor.label : null, donor, free: a.limit - a.end };
+}
+
+// ---------------------------------------------------------------- thumb branches
+function encBl(from, to) {
+  const off = to - (from + 4); if (off < -0x1000000 || off >= 0x1000000 || off & 1) fail('bl out of range');
+  const S = off < 0 ? 1 : 0, I1 = (off >> 23) & 1, I2 = (off >> 22) & 1, J1 = (~(I1 ^ S)) & 1, J2 = (~(I2 ^ S)) & 1;
+  const b = new Uint8Array(4); w16(b, 0, 0xF000 | (S << 10) | ((off >> 12) & 0x3ff)); w16(b, 2, 0xD000 | (J1 << 13) | (J2 << 11) | ((off >> 1) & 0x7ff)); return b;
+}
+function decBl(b, o, from) {
+  const h1 = u16(b, o), h2 = u16(b, o + 2); if ((h1 & 0xF800) !== 0xF000 || (h2 & 0xD000) !== 0xD000) return null;
+  const S = (h1 >> 10) & 1, J1 = (h2 >> 13) & 1, J2 = (h2 >> 11) & 1, I1 = (~(J1 ^ S)) & 1, I2 = (~(J2 ^ S)) & 1;
+  let off = (S << 24) | (I1 << 23) | (I2 << 22) | ((h1 & 0x3ff) << 12) | ((h2 & 0x7ff) << 1); if (S) off -= 1 << 25;
+  return from + 4 + off;
+}
+function encBcc(from, to, cond) {   // b<cond>.w, +-1 MB
+  const off = to - (from + 4); if (off < -0x100000 || off >= 0x100000 || off & 1) fail('helper page too far from a hook');
+  const S = off < 0 ? 1 : 0, b = new Uint8Array(4);
+  w16(b, 0, 0xF000 | (S << 10) | (cond << 6) | ((off >> 12) & 0x3f)); w16(b, 2, 0x8000 | (((off >> 18) & 1) << 13) | (((off >> 19) & 1) << 11) | ((off >> 1) & 0x7ff)); return b;
+}
+function decBcc(b, o, from) {
+  const h1 = u16(b, o), h2 = u16(b, o + 2); if ((h1 & 0xF800) !== 0xF000 || (h2 & 0xD000) !== 0x8000) return null;
+  const S = (h1 >> 10) & 1; let off = (S << 20) | (((h2 >> 11) & 1) << 19) | (((h2 >> 13) & 1) << 18) | ((h1 & 0x3f) << 12) | ((h2 & 0x7ff) << 1); if (S) off -= 1 << 21;
+  return { to: from + 4 + off, cond: (h1 >> 6) & 15 };
+}
+
+// ---------------------------------------------------------------- asset port
+const key = (e) => { let h = 2166136261; for (let i = 0; i < e.length; i++) h = Math.imul(h ^ e[i], 16777619); return e.length + ':' + (h >>> 0); };
+function scriptsOf(tabs) { const ix = words(tabs[13]), w = words(tabs[14]); return { ix, w, get: (a) => w.slice(2 * ix[a], a + 1 < ix.length ? 2 * ix[a + 1] : w.length) }; }
+function parseScript(s) {
+  const ops = []; let i = 1;
+  while (i < s.length) {
+    const op = s[i]; if (op === 0xFCBD && i === s.length - 1) break;
+    let n = 0; for (let m = op >> 8; m; m >>= 1) n += m & 1;
+    ops.push({ op: op & 255, mask: op >> 8, p: s.slice(i + 1, i + 1 + n) }); i += 1 + n;
+  }
+  return ops;
+}
+/* copies sprites / scripts / particle records donor -> target, reusing whatever the target already has */
+function importer(D, T, log) {
+  const have = new Map(); T.entries.forEach((e, i) => { const k = key(e); if (!have.has(k)) have.set(k, []); have.get(k).push(i); });
+  const sprites = new Map(), anims = new Map(), parts = new Map();
+  const S = scriptsOf(D.tabs), X = scriptsOf(T.tabs), made = [];
+  const tparts = []; for (let o = 0; o + PART <= T.tabs[2].length; o += PART) tparts.push(T.tabs[2].slice(o, o + PART));
+  const sprite = (i) => {
+    if (sprites.has(i)) return sprites.get(i);
+    const e = D.entries[i]; if (!e) fail('donor picture ' + i + ' missing');
+    let id = (have.get(key(e)) || []).find((j) => same(T.entries[j], e));
+    if (id === undefined) { id = T.entries.length; T.entries.push(e); have.set(key(e), [id]); log.push('picture ' + i + ' copied as ' + id); }
+    sprites.set(i, id); return id;
+  };
+  const particle = (i) => {
+    if (parts.has(i)) return parts.get(i);
+    const r = D.tabs[2].slice(PART * i, PART * i + PART); if (r.length !== PART) fail('donor effect ' + i + ' missing');
+    if (u16(r, 4) !== 0xFFFF) fail('donor effect ' + i + ' has a layout we do not know');
+    w16(r, 2, sprite(u16(r, 2)));
+    let id = tparts.findIndex((t) => same(t, r));
+    if (id < 0) { id = tparts.length; tparts.push(r); log.push('effect ' + i + ' copied as ' + id); }
+    parts.set(i, id); return id;
+  };
+  const anim = (a) => {
+    if (anims.has(a)) return anims.get(a);
+    if (a >= S.ix.length) fail('donor script ' + a + ' missing');
+    const id = X.ix.length + made.length; anims.set(a, id); made.push(null);
+    const s = S.get(a), out = [s[0]];
+    for (const o of parseScript(s)) {
+      const p = o.p.slice();
+      if (o.mask & 0x80 && p.length) { if (o.op === 16) p[0] = anim(p[0]); else if (o.op === 1) p[0] = sprite(p[0]); else if (o.op === 15) p[0] = particle(p[0]); }
+      out.push(o.op | (o.mask << 8), ...p);
+    }
+    if (out.length & 1) out.push(0xFCBD);
+    made[id - X.ix.length] = out; return id;
+  };
+  const done = () => {
+    const ix = X.ix.slice(), w = X.w.slice(); if (w.length & 1) fail('script table has an odd length');
+    for (const o of made) { if (w.length / 2 > 0xFFFF) fail('script table full'); ix.push(w.length / 2); w.push(...o); }
+    T.tabs[13] = bytes(ix); T.tabs[14] = bytes(w); T.tabs[2] = concat(tparts);
+    if (made.length) log.push(made.length + ' scripts copied');
+  };
+  return { sprite, anim, done };
+}
+function itemFind(tab, id) { for (let o = 0; o + REC <= tab.length; o += REC) if (u16(tab, o) === id) return o; return -1; }
+function txtWords(t, i) { const out = []; for (let o = 2 * u16(t, 2 * i); o + 1 < t.length; o += 2) { const c = u16(t, o); if (!c) break; out.push(c); } return out; }
+/* text table: n offsets (words), then the strings. entry 0 is no string: two offsets, to a block that sits behind the
+ * last string and to the end of the table. the new string goes in front of that block and both offsets move with it */
+function textAppend(t, ws) {
+  const n = u16(t, 0), end = t.length / 2; if (t.length & 1) fail('text table has an odd length');
+  const e0 = u16(t, 2 * 0), last = u16(t, 2 * (n - 1));
+  // the two offsets of entry 0 are taken from the layout, not from the file: Paramix's rename leaves them stale
+  const tail = last + txtWords(t, n - 1).length + 1, fin = end;
+  if (e0 !== n || u16(t, 2) !== n + 2 || tail > end) fail('text table has a layout we do not know');
+  const add = ws.length + 1; if (end + 1 + add > 0xFFFF) fail('text table full');
+  const h = new Uint8Array(2 * (n + 1)); for (let i = 0; i < n; i++) w16(h, 2 * i, u16(t, 2 * i) + 1);
+  w16(h, 2 * n, tail + 1);
+  const body = t.slice(2 * n, 2 * tail); w16(body, 0, tail + 1 + add); w16(body, 2, fin + 1 + add);
+  return concat([h, body, bytes(ws.concat([0])), t.subarray(2 * tail)]);
+}
+
+// ---------------------------------------------------------------- the patch
+/**
+ * target, donor: Uint8Array flash dumps. P: profiles.json, H: helper.json. opt: { odds: true }
+ * returns { rom, log[], family, page }. Throws GpError with a readable reason, the target is never touched.
+ */
+function apply(target, donor, P, H, opt) {
+  opt = Object.assign({ odds: true }, opt || {});
+  const log = [];
+  if (findInstall(target)) fail('this ROM already has the Golden Peach patch');
+  if (isDonor(target, P)) fail('the ROM to patch is a Tropical/Glacier one, it already has Golden Peaches');
+  const m = matchFamily(target, P); if (!m) fail('unknown firmware in the ROM to patch (not stock Land / Water / Sky / Jade Forest, or other mods moved the code we hook)');
+  if (!isDonor(donor, P)) fail('the donor has to be a Tropical or Glacier dump');
+  const F = P.families[m.family], T = open(target), D = open(donor);
+  if (!same(assemble(T), target.subarray(ASSET, T.end))) fail('asset archive of the ROM to patch has a layout we cannot rebuild');
+  log.push('target: ' + F.label + ', donor: ' + P.donor.label);
+
+  // --- assets
+  const oth = others(target); if (oth.length) log.push('also in this ROM: ' + oth.join(', '));
+  const imp = importer(D, T, log);
+  const drec = itemFind(D.tabs[10], ITEM); if (drec < 0) fail('donor has no item ' + ITEM);
+  const rec = D.tabs[10].slice(drec, drec + REC);
+  if (u16(rec, 4) !== P.donor.pic) fail('donor item picture is not the one we expect');
+  const pic = imp.sprite(P.donor.pic);
+  const script = imp.anim(P.donor.script); imp.done();
+  for (const p of F.bigegg) { const e = T.entries[p]; if (!e || e[8] !== 64 || e[9] !== 64) fail('field egg picture ' + p + ' is not where we expect it'); }
+  // name, all languages
+  const dn = u16(rec, 2) + 1; if (D.texts.length !== T.texts.length) fail('language count differs');
+  const tn = u16(T.texts[0], 0);
+  T.texts = T.texts.map((t, i) => {
+    if (u16(t, 0) !== tn) fail('text tables differ in length');
+    const ws = txtWords(D.texts[i], dn); if (!ws.length) fail('donor item name missing (language ' + i + ')');
+    const seen = new Set(); for (let o = 2 * tn; o + 1 < t.length; o += 2) seen.add(u16(t, o));
+    const miss = ws.filter((c) => !seen.has(c)); if (miss.length) log.push('note: language ' + i + ' name uses ' + miss.length + ' glyphs this ROM never uses itself');
+    return textAppend(t, ws);
+  });
+  // item record: text + picture renumbered, rest as the donor has it
+  w16(rec, 2, tn - 1); w16(rec, 4, pic); w16(rec, 6, pic);
+  let it = T.tabs[10]; const at = itemFind(it, ITEM);
+  if (at >= 0) { if (u16(it, at + 2) || u16(it, at + 4)) fail('item ' + ITEM + ' already exists in this ROM'); it = it.slice(); it.set(rec, at); log.push('item ' + ITEM + ' filled into its empty record'); }
+  else { if (it.length % REC) fail('item table has an odd size'); it = concat([it, rec]); log.push('item ' + ITEM + ' appended'); }
+  T.tabs[10] = it;
+  const arc = assemble(T), end = ASSET + arc.length;
+  if (end > T.limit) fail('no room: assets would end at 0x' + end.toString(16) + ', free space ends at 0x' + T.limit.toString(16) + (T.menu ? '. The Paramix/ParaLab menu keeps its save slots right behind the assets. Patch the stock ROM with this tool first, then add the menu.' : ''));
+  log.push('assets grow by ' + (end - T.end) + ' bytes');
+
+  // --- helper page
+  const out = target.slice();
+  const blank = (p) => { for (let i = p; i < p + 0x1000; i++) if (out[i] !== 0xff) return false; return true; };
+  // lowest free page behind the code: ParaLab/Paramix look for their own room from the top down to the first used page,
+  // so sitting at the bottom keeps their free run in one piece (the old fixed 0x104000 split it and they refused)
+  let low = 0x90000; while (low < 0x10e000 && !blank(low)) low += 0x1000;
+  const page = [low].concat(PAGES).find((p) => p < 0x10f000 && blank(p)); if (page === undefined) fail('no free code page left for the helper');
+  const base = XIP + page - XIPF, blob = unhex(H.hex);
+  if (u32(blob, 0) !== MAGIC) fail('helper blob is broken');
+  w32(blob, 4, VERSION); w32(blob, 8, m.family === 'jade' ? 2 : 1); w32(blob, 12, opt.odds ? 1 : 0);
+  const slot = (n, v) => { if (!(n in H.slots)) fail('helper has no slot ' + n); w32(blob, H.slots[n], v >>> 0); };
+  for (const k of Object.keys(F.slots)) slot(k, F.slots[k]);
+  slot('S_PEACHPIC', pic); slot('S_SCRIPT', script);
+  F.bigegg.forEach((v, i) => w16(blob, H.slots.T_BIGEGG + 2 * i, v));
+  if (F.slots.S_EGGTAB) {   // jade: the fw's small egg script per field, plus Paramix's "Sky in the Water slot" row
+    const eg = [0, 1, 2].map((k) => u16(out, XIPF + F.slots.S_EGGTAB - XIP + 2 * k));
+    [eg[0], eg[1], eg[2], eg[0], F.eggalt, eg[2]].forEach((v, i) => w16(blob, H.slots.T_EGGSCR + 2 * i, v));
+  }
+  F.siteA.forEach((v, i) => w32(blob, H.slots.SITE_A + 4 * i, v)); F.siteB.forEach((v, i) => w32(blob, H.slots.SITE_B + 4 * i, v));
+
+  // --- hooks: everything checked first, then written
+  const sites = F.sites.filter((s) => opt.odds || s.kind !== 'bytes'), todo = [];
+  sites.forEach((s, i) => {
+    const fo = XIPF + s.off, pc = XIP + s.off, n = s.orig.length / 2;
+    if (hex(out, fo, n) !== s.orig) fail('code at ' + s.id + ' is not what we expect');
+    let nb;
+    if (s.kind === 'bytes') nb = unhex(s.new);
+    else {
+      const to = base + H.entries[s.entry];
+      if (s.kind === 'bl') { if (decBl(out, fo, pc) === null) fail(s.id + ' is not a call'); nb = encBl(pc, to); if (decBl(nb, 0, pc) !== to) fail('bl encoder is off'); }
+      else { const d = decBcc(out, fo, pc); if (!d) fail(s.id + ' is not a branch'); nb = encBcc(pc, to, d.cond); const c = decBcc(nb, 0, pc); if (!c || c.to !== to || c.cond !== d.cond) fail('branch encoder is off'); }
+    }
+    const e = H.sites + 16 * i; w32(blob, e, fo); w32(blob, e + 4, n); blob.set(out.subarray(fo, fo + n), e + 8);
+    todo.push([fo, nb]);
+  });
+  out.set(blob, page);
+  for (const [fo, nb] of todo) out.set(nb, fo);
+  out.set(arc, ASSET);
+  log.push('helper page at flash 0x' + page.toString(16) + ' (' + blob.length + ' bytes), ' + todo.length + ' code sites' + (opt.odds ? ', 9 egg roll 10% -> 50%' : ''));
+
+  // --- re-read what we wrote
+  const V = open(out);
+  if (itemFind(V.tabs[10], ITEM) < 0 || u16(V.texts[0], 0) !== tn + 1 || V.entries.length !== T.entries.length) fail('self check failed');
+  const O = open(target).texts;
+  V.texts.forEach((t, i) => {
+    const n = u16(t, 0), ws = txtWords(D.texts[i], dn);
+    if (u16(t, 2 * n + 2) !== t.length / 2 || u16(t, 2 * n) !== u16(t, 2 * (n - 1)) + ws.length + 1 || !same(txtWords(t, n - 1), ws)) fail('text self check failed');
+    for (let j = 1; j < tn; j++) if (!same(txtWords(t, j), txtWords(O[i], j))) fail('text ' + j + ' moved');
+  });
+  return { rom: out, log, family: m.family, label: F.label, page, pic, script, text: tn };
+}
+
+const api = { apply, inspect, open, assemble, GpError, VERSION, _: { encBl, decBl, encBcc, decBcc, scriptsOf, parseScript, itemFind, txtWords, dpSplit, packSplit, arc2Files, arc2Sum, arc2Parse, hex, u16, u32 } };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.GoldenPeach = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>/*
+ * PET for Tamagotchi Paradise: MyLab's petting minigame in the tama care menu (FEED / PLAY / CLEAN TAMA / PET).
+ * Works on two dumps the user supplies (Paradise target + MyLab donor). Nothing from either firmware lives in this file:
+ * code and graphics are copied donor -> target at patch time, re-aimed with the tables in profiles.json + recipe.json.
+ * Same thing as petpatch.py, output is byte-identical. Runs in the browser and in node. GPL-3.0-or-later.
+ */
+(function (root) {
+'use strict';
+
+const XIPF = 0x11000, XIP = 0x10000000, MY_OFF = 0x111000, MYLAB_ASSETS = 0x211000;
+const MAGIC = 0x5445504b, VERSION = 3;          // 'KPET'
+const LABEL_ID = 0x7f77, HDR = 0x60;            // fake text id of the menu row, caught by our stub
+const PET_EN = [333, 322, 337];                 // "PET" in the shared glyph encoding
+// asset bank (petpack.py)
+const ELEM0 = 0x4cb, ELEMN = 21;                // petting screen elements, kept in id order (code does id + n)
+const V = 0xf0, BANK = 0x8000 | (V << 7);       // our bank number
+const ARGBITS = [15, 14, 13, 11, 10, 9];        // anim op arg flags, bit 12 isn't one
+const SCREEN_DX = -16;                          // 160 px layout -> 128 px, centre crop
+const XFIT = { 0x4dc: 119, 0x4dd: 119, 0x4d8: 8, 0x4d9: 120, 0x4da: 22, 0x4db: 105 };   // bits that would hang off the edge
+
+const u16 = (b, o) => b[o] | (b[o + 1] << 8);
+const s16 = (b, o) => (u16(b, o) << 16) >> 16;
+const u32 = (b, o) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
+const w16 = (b, o, v) => { b[o] = v & 255; b[o + 1] = (v >>> 8) & 255; };
+const w32 = (b, o, v) => { b[o] = v & 255; b[o + 1] = (v >>> 8) & 255; b[o + 2] = (v >>> 16) & 255; b[o + 3] = (v >>> 24) & 255; };
+const unhex = (s) => Uint8Array.from(s.match(/../g) || [], (x) => parseInt(x, 16));
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const ascii = (b, o, s) => { for (let i = 0; i < s.length; i++) if (b[o + i] !== s.charCodeAt(i)) return false; return true; };
+function concat(parts) { let n = 0; for (const p of parts) n += p.length; const o = new Uint8Array(n); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } return o; }
+const pad4 = (b) => (b.length % 4 ? concat([b, new Uint8Array(4 - b.length % 4)]) : b);
+const words16 = (a) => { const b = new Uint8Array(2 * a.length); a.forEach((v, i) => w16(b, 2 * i, v)); return b; };
+const words32 = (a) => { const b = new Uint8Array(4 * a.length); a.forEach((v, i) => w32(b, 4 * i, v)); return b; };
+const sorted = (m) => Array.from(m.keys()).sort((a, b) => a - b);
+class PetError extends Error {}
+const fail = (m) => { throw new PetError(m); };
+
+let crcT = null;
+function crc32(b, o, n) {
+  if (!crcT) { crcT = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; crcT[i] = c >>> 0; } }
+  let c = 0xffffffff; for (let i = o; i < o + n; i++) c = crcT[(c ^ b[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+const fl = (addr) => addr - XIP + XIPF;         // xip addr -> flash offset
+const xa = (off) => off - XIPF + XIP;
+
+// ---------------------------------------------------------------- thumb2 bits
+function branch(frm, to, link) {                // bl / b.w
+  const d = to - frm - 4;
+  if (d < -(1 << 24) || d >= (1 << 24) || d & 1) fail('branch out of range');
+  const s = (d >> 24) & 1, j1 = 1 ^ ((d >> 23) & 1) ^ s, j2 = 1 ^ ((d >> 22) & 1) ^ s;
+  const b = new Uint8Array(4);
+  w16(b, 0, 0xf000 | (s << 10) | ((d >> 12) & 0x3ff));
+  w16(b, 2, (link ? 0xd000 : 0x9000) | (j1 << 13) | (j2 << 11) | ((d >> 1) & 0x7ff));
+  return b;
+}
+function movSet(code, off, top, v) {            // 16 bit value into the movw (top 0) / movt (top 1) at off, register stays
+  let h1 = u16(code, off), h2 = u16(code, off + 2);
+  if ((h1 & 0xfbf0) !== (top ? 0xf2c0 : 0xf240) || h2 & 0x8000) fail('expected a movw/movt in the code being patched');
+  h1 = (h1 & ~0x040f) | (((v >> 11) & 1) << 10) | (v >> 12);
+  h2 = (h2 & ~0x70ff) | (((v >> 8) & 7) << 12) | (v & 0xff);
+  w16(code, off, h1); w16(code, off + 2, h2);
+}
+function movw(reg, v) {
+  const b = new Uint8Array(4);
+  w16(b, 0, 0xf240 | (((v >> 11) & 1) << 10) | (v >> 12));
+  w16(b, 2, (((v >> 8) & 7) << 12) | (reg << 8) | (v & 0xff));
+  return b;
+}
+// apply a recipe fix list to code that will live at xip address `at`
+function fixup(code, at, fix, sym, elems) {
+  for (const f of fix) {
+    const kind = f[0], off = f[1];
+    if (kind === 'bl' || kind === 'b') code.set(branch(at + off, sym(f[2], true), kind === 'bl'), off);
+    else if (kind === 'mov') { const v = sym(f[2]) >>> 0; movSet(code, off, 0, v & 0xffff); movSet(code, off + 4, 1, v >>> 16); }
+    else if (kind === 'elem') code.set(movw(f[2], elems.get(f[3])), off);
+    else if (kind === 'bytes') code.set(unhex(f[2]), off);
+    else if (kind === 'imm8') code[off] = sym(f[2]);
+    else fail('recipe has a fix this version does not know: ' + kind);
+  }
+  return code;
+}
+
+// ---------------------------------------------------------------- asset bank out of the donor
+function packSrc(rom, pack) {
+  if (!ascii(rom, pack, 'ARC2')) fail('no asset pack at 0x' + pack.toString(16));
+  const ent = (i) => [pack + u32(rom, pack + 16 + 16 * i + 4), u32(rom, pack + 16 + 16 * i + 8)];
+  const [e, n] = ent(0), sec = [];
+  for (let i = 0; i < 23; i++) sec.push(e + 2 * u32(rom, e + 4 * i));
+  sec.push(e + n);
+  const [img, imgsz] = ent(1), nimg = Math.floor(u32(rom, img) / 4);
+  const set = new Set(); for (let i = 0; i < (sec[5] - sec[4]) / 2; i++) set.add(u16(rom, sec[4] + 2 * i));
+  const eoffs = Array.from(set).sort((a, b) => a - b);
+  return {
+    sec,
+    elem(i) { const o = u16(rom, sec[4] + 2 * i), k = eoffs.indexOf(o); return rom.slice(sec[5] + 2 * o, k + 1 < eoffs.length ? sec[5] + 2 * eoffs[k + 1] : sec[6]); },
+    anim(i) { return rom.slice(sec[14] + 4 * u16(rom, sec[13] + 2 * i), sec[14] + 4 * u16(rom, sec[13] + 2 * i + 2)); },
+    fx(i) { return rom.slice(sec[2] + 66 * i, sec[2] + 66 * i + 66); },
+    sprite(i) { const a = u32(rom, img + 4 * i), b = i + 1 < nimg ? u32(rom, img + 4 * i + 4) : imgsz; return rom.slice(img + a, img + b); },
+  };
+}
+function animOps(rec) {                         // [opcode, [offset of a0..a5 or null]]
+  const out = []; let p = 2; const end = Math.min(rec.length, 4 * u16(rec, 0));
+  while (p + 2 <= end) {
+    const w = u16(rec, p); p += 2;
+    if ((w & 0xff) > 0x24) break;               // padding
+    const at = [null, null, null, null, null, null];
+    ARGBITS.forEach((b, i) => { if ((w >> b) & 1) { at[i] = p; p += 2; } });
+    out.push([w & 0xff, at]);
+  }
+  return out;
+}
+function buildPack(mylab) {
+  const src = packSrc(mylab, MYLAB_ASSETS);
+  const elems = new Map(), anims = new Map(), sprites = new Map(), fxs = new Map();
+  const want = (tbl, i, load) => { if (!tbl.has(i)) tbl.set(i, load(i)); };
+  for (let i = ELEM0; i < ELEM0 + ELEMN; i++) elems.set(i, src.elem(i));
+  for (const [i, r] of elems) {
+    const t = u16(r, 0) >> 12;
+    if (t === 1) want(sprites, u16(r, 6), src.sprite);
+    else if (t === 5) want(anims, u16(r, 6), src.anim);
+    else if (t !== 2) fail('donor element 0x' + i.toString(16) + ' has a type this tool does not handle');
+  }
+  // anims pull in child anims, sprites and effect records
+  const seen = new Set(), stack = Array.from(anims.keys());
+  while (stack.length) {
+    const i = stack.pop(); if (seen.has(i)) continue; seen.add(i);
+    want(anims, i, src.anim);
+    const r = anims.get(i);
+    for (const [op, at] of animOps(r)) {
+      if ((op === 0x10 || op === 0x01 || op === 0x0f) && at[0] === null) fail('donor animation without a reference');
+      if (op === 0x10) stack.push(u16(r, at[0]));
+      else if (op === 0x01) want(sprites, u16(r, at[0]), src.sprite);
+      else if (op === 0x0f && u16(r, at[0])) want(fxs, u16(r, at[0]), src.fx);
+    }
+  }
+  for (const r of fxs.values()) want(sprites, u16(r, 2), src.sprite);     // particle sprite
+  const number = (m) => new Map(sorted(m).map((a, k) => [a, BANK | k]));
+  const amap = number(anims), smap = number(sprites), fmap = number(fxs), emap = number(elems);
+  if (Math.max(amap.size, smap.size, fmap.size, emap.size) > 128) fail('more than 128 ids of one kind');
+  for (const [i, r] of elems) {
+    const t = u16(r, 0) >> 12;
+    w16(r, 2, i in XFIT ? XFIT[i] : s16(r, 2) + SCREEN_DX);
+    if (t === 1) w16(r, 6, smap.get(u16(r, 6)));
+    else if (t === 5) w16(r, 6, amap.get(u16(r, 6)));
+  }
+  for (const r of anims.values()) for (const [op, at] of animOps(r)) {
+    const m = op === 0x10 ? amap : op === 0x01 ? smap : op === 0x0f ? fmap : null;
+    if (m && u16(r, at[0])) w16(r, at[0], m.get(u16(r, at[0])));
+  }
+  for (const r of fxs.values()) w16(r, 2, smap.get(u16(r, 2)));
+  // element db: 23 section offsets (u16 units) then the sections. only 2, 4, 5, 13, 14, 19, 20 hold anything
+  const sec = []; for (let i = 0; i < 23; i++) sec.push(new Uint8Array(0));
+  sec[2] = concat(sorted(fxs).map((a) => fxs.get(a)));
+  let idx = [], n = 0, parts = [];
+  for (const i of sorted(elems)) { idx.push(n / 2); parts.push(elems.get(i)); n += elems.get(i).length; }
+  sec[4] = words16(idx); sec[5] = concat(parts);
+  idx = []; n = 0; parts = [];
+  for (const a of sorted(anims)) { const r = anims.get(a); if (r.length % 4) fail('donor animation has an odd size'); idx.push(n / 4); parts.push(r); n += r.length; }
+  idx.push(n / 4);
+  sec[13] = words16(idx); sec[14] = concat(parts);
+  sec[19] = words16([V]);
+  sec[20] = mylab.slice(src.sec[20], src.sec[20] + 2);
+  const offs = []; let blob = new Uint8Array(0);
+  for (const s of sec) { blob = pad4(blob); offs.push((23 * 4 + blob.length) / 2); blob = concat([blob, s]); }   // anim records get read as dwords
+  const elemdb = pad4(concat([words32(offs), blob]));
+  const order = sorted(sprites), tbl = []; let len = 0; parts = [];
+  for (const a of order) { tbl.push(4 * order.length + len); const d = pad4(sprites.get(a)); parts.push(d); len += d.length; }
+  const imgdb = concat([words32(tbl), ...parts]);
+  return { elemdb, imgdb, elems: emap, counts: { elements: emap.size, animations: amap.size, sprites: smap.size, effects: fmap.size } };
+}
+
+// ---------------------------------------------------------------- roms
+function edition(rom) { for (const p of [0xd85000, 0xd29000, 0xd49000]) { const v = u32(rom, p); if (v >= 1 && v <= 8) return v; } return 0; }
+const familyOf = (e) => (e >= 1 && e <= 3 ? 1 : e === 4 ? 4 : e === 5 || e === 6 ? 5 : e === 7 ? 7 : 0);
+const EDITIONS = { 1: 'Land', 2: 'Water', 3: 'Sky', 4: 'Jade Forest', 5: 'Tropical', 6: 'Glacier', 7: 'Neon Planets' };
+const isParadise = (rom) => rom.length === 0x1000000 && ascii(rom, 0, 'SONIXDEV') && edition(rom) > 0;
+const isDonor = (rom) => rom.length >= MYLAB_ASSETS + 16 && ascii(rom, 0, 'SONIXDEV') && ascii(rom, MYLAB_ASSETS, 'ARC2') && edition(rom) === 0;
+function installed(rom) { const out = []; for (let p = 0x90000; p < 0x110000; p += 0x1000) if (u32(rom, p) === MAGIC) out.push(p); return out; }
+function inspect(rom) {
+  const ed = isParadise(rom) ? edition(rom) : 0, at = ed ? installed(rom) : [];
+  return { edition: ed, family: familyOf(ed), label: EDITIONS[ed] || null, donor: isDonor(rom), installed: at.length ? u16(rom, at[0] + 4) : 0 };
+}
+function donorLabel(mylab) {                    // 9 language glyph strings for mylab's PET menu entry
+  const arc = MYLAB_ASSETS + u32(mylab, MYLAB_ASSETS + 16 + 2 * 16 + 4);
+  if (!ascii(mylab, arc, 'ARC2') || u32(mylab, arc + 12) !== 9) fail('MyLab text archive not found');
+  const tabs = []; for (let i = 0; i < 9; i++) tabs.push(arc + u32(mylab, arc + 16 + 16 * i + 4));
+  const words = (t, i) => { const out = []; for (let o = t + 2 * u16(mylab, t + 2 * i); u16(mylab, o); o += 2) out.push(u16(mylab, o)); return out; };
+  const n = u16(mylab, tabs[1]), ids = [];
+  for (let i = 1; i <= n; i++) { const w = words(tabs[1], i); if (w.length === PET_EN.length && w.every((x, k) => x === PET_EN[k])) ids.push(i); }
+  if (ids.length !== 1) fail('expected exactly one PET label in MyLab, found ' + ids.length);
+  const out = tabs.map((t) => words(t, ids[0]));
+  if (out.some((w) => !w.length || w.length > 15)) fail('MyLab PET label has a weird length');
+  return { id: ids[0], glyphs: out };
+}
+function findRoom(rom, size) {                  // blank run in the xip area with a blank page either side
+  const n = Math.ceil(size / 0x1000);
+  for (let p = 0xe0000; p < 0x100000 - n * 0x1000; p += 0x1000) {
+    let ok = true; for (let i = p - 0x1000; i < p + (n + 1) * 0x1000; i++) if (rom[i] !== 0xff) { ok = false; break; }
+    if (ok) return p;
+  }
+  fail('no free flash for the code + graphics');
+}
+
+// put the three hooked places back from the header and blank our pages. works for v2 and up (same header)
+function remove(target, profiles) {
+  if (!isParadise(target)) fail('this is not a 16 MB Tamagotchi Paradise dump');
+  const rom = target.slice(), pages = installed(rom);
+  if (pages.length !== 1) fail(pages.length ? 'more than one PET install found, not touching it' : 'PET is not installed in this ROM');
+  const page = pages[0], ver = u16(rom, page + 4), fam = u16(rom, page + 6), size = u32(rom, page + 12), P = profiles[fam];
+  if (ver < 2 || !P || fam !== familyOf(edition(rom)) || size <= 0x60 || size > 0x10000) fail('PET install (version ' + ver + ') is not one this tool can remove');
+  const lo = xa(page), hi = lo + size, rec = P.scene_tbl + 28 * P.spare_scene, inPage = (v) => v >= lo && v < hi;
+  const orig = rom.slice(page + 16, page + 56), want = new Uint8Array(8); w32(want, 0, P.menu_rows); w32(want, 4, P.menu_count);
+  const h = [0, 1, 2, 3, 4].map((i) => u32(rom, fl(rec) + 4 * i));
+  // all three must still be ours, and the saved originals must look like originals
+  const ours = h[0] === P.spare_scene && h.slice(1).every(inPage)
+    && inPage(u32(rom, fl(P.menu_entry))) && u32(rom, fl(P.menu_entry) + 4) === P.menu_count + 1
+    && same(rom.subarray(fl(P.text_site), fl(P.text_site) + 4), branch(P.text_site, lo + HDR, true))
+    && u32(orig, 0) === P.spare_scene && same(orig.subarray(28, 36), want) && same(orig.subarray(36, 40), branch(P.text_site, P.get_text, true));
+  if (!ours) fail('something else changed the places PET hooks, cannot remove it safely');
+  rom.set(orig.subarray(0, 28), fl(rec)); rom.set(orig.subarray(28, 36), fl(P.menu_entry)); rom.set(orig.subarray(36, 40), fl(P.text_site));
+  const n = (size + 0xfff) & ~0xfff; rom.fill(0xff, page, page + n);
+  return { rom, version: ver, page, size, log: ['removed PET version ' + ver + ' (page at flash 0x' + page.toString(16) + ', ' + size + ' bytes)'] };
+}
+
+/**
+ * target, donor: Uint8Array (16 MB Paradise dump, MyLab dump). profiles, recipe: the two json files.
+ * returns { rom, log[], family, label, page, already?, upgradedFrom? }. Throws PetError with a readable reason,
+ * the target is never touched.
+ */
+function apply(target, mylab, profiles, recipe) {
+  if (!isParadise(target)) fail('the target is not a 16 MB Tamagotchi Paradise dump');
+  if (!isDonor(mylab)) fail('the donor is not a Tamagotchi MyLab dump');
+  let rom = target.slice();
+  const ed = edition(rom), fam = familyOf(ed), P = profiles[fam], log = [];
+  if (!P) fail('edition ' + ed + ' is not supported');
+  let old = 0;
+  if (installed(rom).length) {
+    // same version: nothing to do. older: take it out, then install fresh
+    old = u16(rom, installed(rom)[0] + 4);
+    if (old === VERSION && installed(rom).length === 1) return { rom, log: ['PET version ' + VERSION + ' is already in this ROM, nothing changed'], family: fam, label: EDITIONS[ed], already: true };
+    if (old > VERSION) fail('this ROM has a newer PET (version ' + old + ') than this tool (version ' + VERSION + ')');
+    const r = remove(rom, profiles); rom = r.rom; log.push(...r.log);
+  }
+  const label = donorLabel(mylab);
+
+  // check everything we touch or call still looks like what this was written against, before writing a byte
+  const rec = P.scene_tbl + 28 * P.spare_scene, R = (a, n) => rom.slice(fl(a), fl(a) + n);
+  const menu = new Uint8Array(8); w32(menu, 0, P.menu_rows); w32(menu, 4, P.menu_count);
+  let ok = u32(rom, fl(rec)) === P.spare_scene && same(R(P.menu_entry, 8), menu) && same(R(P.text_site, 4), branch(P.text_site, P.get_text, true));
+  const targets = Object.assign({}, P.calls, { add_happy: P.add_happy, reg_elem: P.reg_elem, reg_img: P.reg_img, get_text: P.get_text });
+  for (const name of Object.keys(targets)) if (crc32(rom, fl(targets[name]), 16) !== P.crc[name]) ok = false;
+  if (!ok) fail('this ' + EDITIONS[ed] + ' firmware is not the version this tool knows (or another mod changed the same places), refusing to patch');
+  if (!recipe || recipe.version !== VERSION) fail('recipe.json is missing or from another version');
+  const fns = {};
+  for (const f of recipe.fns) {
+    const lo = MY_OFF + f.lo - XIP;
+    if (crc32(mylab, lo, f.len) !== f.crc) fail('the MyLab firmware is not the version this tool was written for (' + f.name + ')');
+    fns[f.name] = f;
+  }
+  if (recipe.calls.length !== Object.keys(P.calls).length || !recipe.calls.every((c) => c in P.calls)) fail('profile is missing calls');
+
+  const pk = buildPack(mylab);
+
+  // layout: header | text stub | glue | clones | rows | glyphs | "%d" | element db | image db
+  const order = recipe.fns.map((f) => f.name), stub = unhex(recipe.stub.hex), glue = unhex(recipe.glue.hex), al = (v) => (v + 3) & ~3;
+  const lay = (base) => {
+    const L = {}; let at = base + HDR;
+    L.stub = at; at += stub.length;
+    L.glue = at = al(at); at += glue.length;
+    for (const n of order) { L[n] = at = al(at); at += fns[n].len; }
+    L.rows = at = al(at); at += 12 * (P.menu_count + 1);
+    L.glyphs = at; at += 9 * 32;
+    L.fmt = at; at += 4;
+    L.elemdb = at; at += pk.elemdb.length;
+    L.imgdb = at = al(at); at += pk.imgdb.length;
+    L.end = at;
+    return L;
+  };
+  const size = lay(0).end, page = findRoom(rom, size), L = lay(xa(page));
+  const G = { h0: L.glue, h3: L.glue + 4, eadd: L.glue + 8 };              // glue starts with a jump table
+  // a name from the recipe -> address / value on this rom. 'fade' is both a function and a ram variable
+  const sym = (n, call) => {
+    if (n.startsWith('L:')) return L[n.slice(2)];
+    if (n.startsWith('T:')) return L[n.slice(2)] | 1;
+    if (n.startsWith('G:')) return G[n.slice(2)];
+    if (n === 'elemdb' || n === 'imgdb') return 0x60000000 + fl(L[n]);   // pack pointers: flash mirror, like the game's own packs
+    if (n === 'banks') return P.banks;
+    if (n === 'banks-1') return P.banks - 1;
+    const v = call && n in P.calls ? P.calls[n] : P[n];
+    if (typeof v !== 'number') fail('recipe wants "' + n + '", the profile does not have it');
+    return v;
+  };
+  const blob = new Uint8Array(size).fill(0xff), put = (at, d) => blob.set(d, at - xa(page));
+  for (const n of order) { const lo = MY_OFF + fns[n].lo - XIP; put(L[n], fixup(mylab.slice(lo, lo + fns[n].len), L[n], fns[n].fix, sym, pk.elems)); }
+  const row = new Uint8Array(12); w16(row, 0, LABEL_ID); w16(row, 4, P.spare_scene);
+  put(L.stub, fixup(stub, L.stub, recipe.stub.fix, sym));
+  put(L.glue, fixup(glue, L.glue, recipe.glue.fix, sym));
+  put(L.rows, concat([R(P.menu_rows, 12 * P.menu_count), row]));
+  put(L.glyphs, concat(label.glyphs.map((w) => words16(w.concat(new Array(16 - w.length).fill(0))))));
+  put(L.fmt, Uint8Array.from([0x25, 0x64, 0, 0]));                        // "%d"
+  put(L.elemdb, pk.elemdb);
+  put(L.imgdb, pk.imgdb);
+  const hdr = new Uint8Array(16); w32(hdr, 0, MAGIC); w16(hdr, 4, VERSION); w16(hdr, 6, fam); w32(hdr, 8, label.id); w32(hdr, 12, size);
+  put(xa(page), concat([hdr, R(rec, 28), R(P.menu_entry, 8), R(P.text_site, 4)]));   // originals, for remove
+  rom.set(blob, page);
+
+  // hooks: scene record, menu rows, label lookup
+  rom.set(words32([P.spare_scene, G.h0 | 1, L.h1 | 1, L.h2 | 1, G.h3 | 1, 0]), fl(rec));
+  rom.set(words32([L.rows, P.menu_count + 1]), fl(P.menu_entry));
+  rom.set(branch(P.text_site, L.stub, true), fl(P.text_site));
+  if (old) log.push('older PET (version ' + old + ') replaced');
+  log.push(EDITIONS[ed] + ': PET version ' + VERSION + ' installed');
+  log.push('code + graphics page at flash 0x' + page.toString(16) + ', ' + size + ' bytes (' + order.length + ' MyLab functions, '
+    + pk.counts.elements + ' elements, ' + pk.counts.animations + ' animations, ' + pk.counts.sprites + ' sprites)');
+  log.push('3 places hooked: spare scene ' + P.spare_scene + ', tama menu (now ' + (P.menu_count + 1) + ' rows), menu label lookup');
+  return { rom, log, family: fam, label: EDITIONS[ed], page, size, upgradedFrom: old || undefined };
+}
+
+const api = { apply, remove, inspect, PetError, VERSION, _: { buildPack, donorLabel, branch, movw, crc32, edition, installed } };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.PetPort = api;
+})(typeof self !== 'undefined' ? self : this);
+</script>
+<script>
+const GP = self.GoldenPeach, PET = self.PetPort;
+const GP_P = {"families":{"gen1":{"label":"Land / Water / Sky","sites":[{"id":"disp","off":136840,"kind":"bl","orig":"19f002fa","entry":"disp"},{"id":"h1389","off":245820,"kind":"bl","orig":"20f07af8","entry":"h1389"},{"id":"odds1","off":243820,"kind":"bytes","orig":"0a28","new":"3228"},{"id":"odds2","off":243932,"kind":"bytes","orig":"0b28","new":"3328"},{"id":"eat","off":59622,"kind":"bhi","orig":"00f2cf81","entry":"heat"},{"id":"any1","off":95690,"kind":"bl","orig":"f7f715fd","entry":"hany"},{"id":"any2","off":235206,"kind":"bl","orig":"d5f797fc","entry":"hany"},{"id":"chainA","off":225574,"kind":"bl","orig":"d7f767ff","entry":"hchain_a"},{"id":"chainB","off":236314,"kind":"bl","orig":"d5f76dfa","entry":"hchain_b"}],"slots":{"S_HUNT":268675729,"S_SETSTATE":268812597,"S_TIMERSET":268812625,"S_TWEEN":268803297,"S_FREE":268470845,"S_POSX":268562045,"S_POSY":268562109,"S_SPRCREATE":268830201,"S_SETVAL":268803165,"S_ANIMCB":268443757,"S_CB":268500213,"S_LAYOUT":268879945,"S_GIVE":268543129,"S_BUTTON":268455321,"S_SETFIX":268803597,"S_REQUEST":268811793,"S_ISPEND":268496889,"S_CLEARREQ":268810085,"S_PLAY":268435497,"S_EATDEF":268496009,"S_OBJP":402735292,"S_O_CONT":48,"S_O_ICON0":64,"S_O_COUNT":294,"S_O_FLAG":292,"S_O_TIMER":290,"S_O_EGG0":100,"S_O_IDX0":296,"S_FAMILY":1,"S_FIELDP":402656595,"S_CMP":402656467,"S_LAY_ICON4":382,"S_LAY_EGG0":387,"S_POS_EGG4":391,"S_ITEM":6048},"bigegg":[132,133,134,132,133,134],"eggalt":0,"siteA":[402735240,32,268661209],"siteB":[402735276,1332,268671843],"happy":1176},"jade":{"label":"Jade Forest","sites":[{"id":"disp","off":144100,"kind":"bl","orig":"19f0acfb","entry":"disp"},{"id":"h1389","off":253922,"kind":"bl","orig":"21f0ddfa","entry":"h1389"},{"id":"odds1","off":252110,"kind":"bytes","orig":"0a28","new":"3228"},{"id":"odds2","off":252222,"kind":"bytes","orig":"0b28","new":"3328"},{"id":"eat","off":59778,"kind":"bhi","orig":"00f20682","entry":"heat"},{"id":"any1","off":97870,"kind":"bl","orig":"f7f759f9","entry":"hany"},{"id":"any2","off":243318,"kind":"bl","orig":"d3f745fd","entry":"hany"},{"id":"chainA","off":233686,"kind":"bl","orig":"d6f715f8","entry":"hchain_a"},{"id":"chainB","off":244426,"kind":"bl","orig":"d3f71bfb","entry":"hchain_b"}],"slots":{"S_HUNT":268683841,"S_SETSTATE":268826017,"S_TIMERSET":268826045,"S_TWEEN":268816697,"S_FREE":268471289,"S_POSX":268566977,"S_POSY":268567041,"S_SPRCREATE":268843893,"S_SETVAL":268816565,"S_IMGLOAD":268437585,"S_ANIMCB":268443757,"S_CB":268500593,"S_LAYOUT":268896021,"S_GIVE":268545553,"S_BUTTON":268455589,"S_REQUEST":268825213,"S_ISPEND":268497157,"S_CLEARREQ":268823485,"S_PLAY":268435497,"S_EATDEF":268496275,"S_OBJP":402735292,"S_O_CONT":84,"S_O_ICON0":100,"S_O_COUNT":294,"S_O_FLAG":292,"S_O_TIMER":290,"S_O_IMG0":36,"S_FAMILY":0,"S_FIELDP":402656599,"S_CMP":402656471,"S_EGGTAB":268968168,"S_LAY_ICON4":384,"S_POS_IMG4":393,"S_ITEM":6048,"S_SIXP":269475840,"S_SIXMAGIC":827869523,"S_SIXSET":402660000},"bigegg":[133,134,136,133,135,136],"eggalt":183,"siteA":[402735240,32,268669321],"siteB":[402735276,1332,268679955],"happy":1247}},"donor":{"label":"Tropical / Glacier","checks":[{"off":276268,"orig":"4ff4bd50"},{"off":276262,"orig":"40f20670"},{"off":254570,"orig":"40f22661"},{"off":265432,"orig":"40f22661"},{"off":273746,"orig":"3228"}],"item":6048,"pic":1798,"script":1574}}, GP_H = {"hex":"47504348000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f00ab800f078b900f083b900f08ab900f092b900f093b9dff87c030068016841f28a32891a042913d8f0b583b00446dff8c0532d19dff8c003265e00290bd0012912d0022944d0032900f0618000f0f7b8dff848c360470027b7424ada55f8270000f00af90137f7e70027b7420dda55f8270040b10146d1f81401dff82cc3e047002045f827000137efe7dff89003dff81cc3e0470646dff88403dff814c3e047074600f010f90ff29c3131f810100091002101910291a06932463b46dff8f8c2e04768609c300021dff8f0c2e04715e06868a169496800914ff480310191b0f99e209c3003214ff48073dff8b8c2e047ffe720461421dff8a8c2e0472168013109b22046dff898c2e04703b0f0bddff8fc0248bbdff80c03dff894c2e0470646dff80003dff88cc2e047074600f0cbf80ff2203131f81010002000900190dff8c002205832463b46dff874c2e04700f0a8f8dff8ac0220584068dff868120022dff860c2e0474de000f09bf8dff898623619306828b10146d1f81401dff82cc2e04700f0a0f8074600200090a069dff85c126158dff89022d2190023dff82cc2e0473060dff88402dff804c2e047010407ebc702a1eb8241a1f5e01130681430dff814c2e047dff86002dff8e4c1e0470104a1f5001130683830dff8f8c1e047dff828120919002008803068d0f82001d0f83421c2f81c11dff8cc110022dff8c0c1e04700200090a069dff8e0116158dff80c220023dff8b0c1e0472860dff80c124182dff810020121dff8a0c1e04728689c300021dff880c1e0475ee7dff8bc11605e421c625263287ff75eaf605ec72806dc0f20dff878c1e04700283ff454afdff8981100206052204647f6e071dff82cc1e04748e710b582b0dff8181109688969496800914ff480310191b0f99e209c3003210023dff80cc1e04702b010bd10b5686868b19c300021dff80cc1e04768680146d1f81401dff8ecc0e0470020686010bd0eb4dff848010078022888bf0020dff8641100290ad00a68dff85c319a4205d1dff858110978012908bf03300ebc7047dff8042100238352dff8f820825e0ab941f28a31dff890c060472e2803d12620dff8c0c0e047dff8ccc0604710b5dff8b8c0e04718b92620dff8acc0e04710bd0ff2241301e00ff22c1370b51c46dff898c0e04718bb2620dff88cc0e047f0b1dff8bc10087808b1013808702620dff87cc0e0472068006861684058dff8bc1082b00022009240224023dff864c0e04702b0a3689c4670bc08bc9e46604770bd0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","sites":16,"slots":{"S_OBJP":1160,"S_HUNT":1164,"S_SETSTATE":1168,"S_TIMERSET":1172,"S_TWEEN":1176,"S_FREE":1180,"S_POSX":1184,"S_POSY":1188,"S_SPRCREATE":1192,"S_SETVAL":1196,"S_IMGLOAD":1200,"S_ANIMCB":1204,"S_CB":1208,"S_LAYOUT":1212,"S_GIVE":1216,"S_BUTTON":1220,"S_SETFIX":1224,"S_REQUEST":1228,"S_ISPEND":1232,"S_CLEARREQ":1236,"S_PLAY":1240,"S_EATDEF":1244,"S_O_CONT":1248,"S_O_ICON0":1252,"S_O_COUNT":1256,"S_O_FLAG":1260,"S_O_TIMER":1264,"S_O_IMG0":1268,"S_O_EGG0":1272,"S_O_IDX0":1276,"S_FAMILY":1280,"S_FIELDP":1284,"S_CMP":1288,"S_EGGTAB":1292,"S_LAY_ICON4":1296,"S_POS_IMG4":1300,"S_LAY_EGG0":1304,"S_POS_EGG4":1308,"S_PEACHPIC":1312,"S_SCRIPT":1316,"S_ITEM":1320,"S_SIXP":1324,"S_SIXMAGIC":1328,"S_SIXSET":1332,"T_BIGEGG":1336,"T_EGGSCR":1348,"SITE_A":1360,"SITE_B":1372},"entries":{"disp":240,"h1389":244,"heat":248,"hany":252,"hchain_a":256,"hchain_b":260}}, PET_P = {"1":{"name":"gen1","spare_scene":10,"tama_flags":22,"scene_tbl":268943332,"work":402735064,"fade":402768596,"lang_var":402660438,"slot_map":402656072,"bank_tbl":402710036,"ptr_list":402709872,"img_tbl":402676852,"add_happy":268489804,"reg_elem":268563348,"reg_img":268613656,"get_text":268800668,"calls":{"alloc":268526424,"free":268526184,"memset":268568932,"ctx_new":268470108,"ctx_draw":268470316,"ctx_update":268470380,"ctx_free":268470772,"obj_free":268470844,"obj_set_cb":268468228,"obj_a":268467704,"obj_b":268468456,"root_new":268436792,"root_free":268436896,"scene_init":268812680,"scene_exit":268812672,"scene_tick":268812720,"set_state":268812596,"wait":268812624,"fade":268869020,"fade2":268868828,"colour":268871120,"idle_reset":268932514,"idle_set":268932524,"prev_scene":268932454,"request_scene":268932144,"held":268455320,"sound":268563240,"anim_done":268565640,"elem_x":268562044,"elem_y":268562108,"make_elem":268879944,"make_text":268880872,"group_new":268828892,"anim_set_cb":268443756,"set_text":268796732,"lerp":268803296,"set_pos":268803596,"move_to":268803716,"isqrt":268612096,"ldiv":268932064,"die":268809388},"text_site":268586494,"menu_entry":268941604,"menu_rows":268941956,"menu_count":3,"banks":41,"crc":{"alloc":1497924231,"free":2051561936,"memset":1617153668,"ctx_new":412584741,"ctx_draw":2617963378,"ctx_update":1048179747,"ctx_free":2617963378,"obj_free":4112852870,"obj_set_cb":742547220,"obj_a":1037075749,"obj_b":1806417831,"root_new":3525818378,"root_free":379901712,"scene_init":2905792384,"scene_exit":2813948526,"scene_tick":1098597566,"set_state":2130707389,"wait":134689579,"fade":2511911618,"fade2":2443229147,"colour":59391639,"idle_reset":1958874341,"idle_set":2558590751,"prev_scene":2462885886,"request_scene":2973081594,"held":992082559,"sound":2207623537,"anim_done":2353849411,"elem_x":1193341744,"elem_y":584947863,"make_elem":1052609512,"make_text":1622016347,"group_new":2090670215,"anim_set_cb":2196230145,"set_text":1468077365,"lerp":565019681,"set_pos":1429080777,"move_to":2011997047,"isqrt":3490114233,"ldiv":3559471064,"die":2399470222,"add_happy":2300188206,"reg_elem":398537191,"reg_img":3607412995,"get_text":2940733076}},"4":{"name":"jade","spare_scene":10,"tama_flags":22,"scene_tbl":268964480,"work":402735064,"fade":402768604,"lang_var":402660438,"slot_map":402656072,"bank_tbl":402710036,"ptr_list":402709872,"img_tbl":402676852,"add_happy":268490420,"reg_elem":268568280,"reg_img":268621844,"get_text":268814068,"calls":{"alloc":268527192,"free":268526952,"memset":268573864,"ctx_new":268470552,"ctx_draw":268470760,"ctx_update":268470824,"ctx_free":268471216,"obj_free":268471288,"obj_set_cb":268468504,"obj_a":268467980,"obj_b":268468732,"root_new":268436792,"root_free":268436896,"scene_init":268826100,"scene_exit":268826092,"scene_tick":268826140,"set_state":268826016,"wait":268826044,"fade":268885044,"fade2":268884852,"colour":268887144,"idle_reset":268950202,"idle_set":268950212,"prev_scene":268950142,"request_scene":268949832,"held":268455588,"sound":268568172,"anim_done":268570572,"elem_x":268566976,"elem_y":268567040,"make_elem":268896020,"make_text":268896948,"group_new":268842584,"anim_set_cb":268443756,"set_text":268810128,"lerp":268816696,"set_pos":268816996,"move_to":268817116,"isqrt":268620284,"ldiv":268949752,"die":268822788},"text_site":268594130,"menu_entry":268962716,"menu_rows":268963068,"menu_count":3,"banks":41,"crc":{"alloc":1497924231,"free":2051561936,"memset":1617153668,"ctx_new":412584741,"ctx_draw":3544933813,"ctx_update":1048179747,"ctx_free":3544933813,"obj_free":4112852870,"obj_set_cb":742547220,"obj_a":1037075749,"obj_b":1806417831,"root_new":4178242505,"root_free":379901712,"scene_init":2905792384,"scene_exit":2813948526,"scene_tick":123584429,"set_state":2130707389,"wait":134689579,"fade":2799805684,"fade2":2443229147,"colour":59391639,"idle_reset":1958874341,"idle_set":2069917289,"prev_scene":2462885886,"request_scene":2973081594,"held":992082559,"sound":2207623537,"anim_done":3205888629,"elem_x":1326169784,"elem_y":3666844186,"make_elem":1052609512,"make_text":1622016347,"group_new":2090670215,"anim_set_cb":2196230145,"set_text":1468077365,"lerp":565019681,"set_pos":1429080777,"move_to":2011997047,"isqrt":3031562565,"ldiv":3559471064,"die":2452000787,"add_happy":2300188206,"reg_elem":398537191,"reg_img":3607412995,"get_text":2940733076}},"5":{"name":"gen3","spare_scene":10,"tama_flags":22,"scene_tbl":269043760,"work":402735256,"fade":402768824,"lang_var":402660630,"slot_map":402656144,"bank_tbl":402710228,"ptr_list":402710064,"img_tbl":402677044,"add_happy":268497468,"reg_elem":268582796,"reg_img":268641244,"get_text":268852864,"calls":{"alloc":268537640,"free":268537400,"memset":268589544,"ctx_new":268476760,"ctx_draw":268476968,"ctx_update":268477032,"ctx_free":268477424,"obj_free":268477496,"obj_set_cb":268474712,"obj_a":268474188,"obj_b":268474940,"root_new":268436796,"root_free":268436900,"scene_init":268866960,"scene_exit":268866952,"scene_tick":268867000,"set_state":268866876,"wait":268866904,"fade":268940492,"fade2":268940300,"colour":268942680,"idle_reset":268590188,"idle_set":268590260,"prev_scene":268445568,"request_scene":268445900,"held":268459688,"sound":268582688,"anim_done":268586060,"elem_x":268581492,"elem_y":268581556,"make_elem":268955296,"make_text":268956224,"group_new":268890768,"anim_set_cb":268443760,"set_text":268848924,"lerp":268855656,"set_pos":268855996,"move_to":268856116,"isqrt":268639092,"ldiv":269028434,"die":268862344},"text_site":268611798,"menu_entry":269041968,"menu_rows":269042320,"menu_count":3,"banks":41,"crc":{"alloc":1497924231,"free":2051561936,"memset":1617153668,"ctx_new":412584741,"ctx_draw":817871998,"ctx_update":1048179747,"ctx_free":462614461,"obj_free":4112852870,"obj_set_cb":742547220,"obj_a":1037075749,"obj_b":1806417831,"root_new":1737082439,"root_free":379901712,"scene_init":2905792384,"scene_exit":2813948526,"scene_tick":378848818,"set_state":2130707389,"wait":134689579,"fade":2274820636,"fade2":2443229147,"colour":59391639,"idle_reset":198595445,"idle_set":2714373729,"prev_scene":3310630207,"request_scene":3141599236,"held":1099414856,"sound":2207623537,"anim_done":487633791,"elem_x":3365042438,"elem_y":1561746852,"make_elem":1052609512,"make_text":1622016347,"group_new":2090670215,"anim_set_cb":2196230145,"set_text":1468077365,"lerp":565019681,"set_pos":1429080777,"move_to":2011997047,"isqrt":3154086055,"ldiv":3289677683,"die":3519547240,"add_happy":1779539503,"reg_elem":398537191,"reg_img":3607412995,"get_text":1116101109}},"7":{"name":"neon","spare_scene":10,"tama_flags":22,"scene_tbl":269051232,"work":402732976,"fade":402766552,"lang_var":402658252,"slot_map":402653752,"bank_tbl":402707860,"ptr_list":402707692,"img_tbl":402674668,"add_happy":268500044,"reg_elem":268586012,"reg_img":268642740,"get_text":268848824,"calls":{"alloc":268542156,"free":268541916,"memset":268592800,"ctx_new":268477652,"ctx_draw":268477860,"ctx_update":268477924,"ctx_free":268478316,"obj_free":268478388,"obj_set_cb":268475772,"obj_a":268475248,"obj_b":268476000,"root_new":268437096,"root_free":268437200,"scene_init":268862672,"scene_exit":268862664,"scene_tick":268862712,"set_state":268862588,"wait":268862616,"fade":268939000,"fade2":268938808,"colour":268941412,"idle_reset":268593444,"idle_set":268593516,"prev_scene":268445940,"request_scene":268446300,"held":268460840,"sound":268585904,"anim_done":268589316,"elem_x":268584672,"elem_y":268584736,"make_elem":268954784,"make_text":268955712,"group_new":268888232,"anim_set_cb":268444132,"set_text":268844884,"lerp":268851484,"set_pos":268851824,"move_to":268851944,"isqrt":268640944,"ldiv":269039152,"die":268857876},"text_site":268612702,"menu_entry":269048712,"menu_rows":269049088,"menu_count":3,"banks":42,"crc":{"alloc":1497924231,"free":2051561936,"memset":1617153668,"ctx_new":412584741,"ctx_draw":42589948,"ctx_update":1048179747,"ctx_free":42589948,"obj_free":4112852870,"obj_set_cb":742547220,"obj_a":1037075749,"obj_b":1806417831,"root_new":2123560710,"root_free":379901712,"scene_init":2905792384,"scene_exit":2813948526,"scene_tick":2340269507,"set_state":2130707389,"wait":134689579,"fade":3368597241,"fade2":2443229147,"colour":59391639,"idle_reset":124398751,"idle_set":3814412679,"prev_scene":1660753553,"request_scene":4191182818,"held":175891767,"sound":2207623537,"anim_done":3510429816,"elem_x":1146216335,"elem_y":3520461613,"make_elem":1052609512,"make_text":1622016347,"group_new":2090670215,"anim_set_cb":2196230145,"set_text":1468077365,"lerp":565019681,"set_pos":1429080777,"move_to":2011997047,"isqrt":4288757299,"ldiv":3289677683,"die":4226351492,"add_happy":2187255812,"reg_elem":279770622,"reg_img":3607412995,"get_text":1944763876}}}, PET_R = {"version":3,"calls":["alloc","anim_done","anim_set_cb","colour","ctx_draw","ctx_free","ctx_new","ctx_update","die","elem_x","elem_y","fade","fade2","free","group_new","held","idle_reset","idle_set","isqrt","ldiv","lerp","make_elem","make_text","memset","move_to","obj_a","obj_b","obj_free","obj_set_cb","prev_scene","request_scene","root_free","root_new","scene_exit","scene_init","scene_tick","set_pos","set_state","set_text","sound","wait"],"fns":[{"name":"h0","lo":268504016,"len":108,"crc":2349291387,"fix":[["bytes",4,"bc20"],["bl",12,"alloc"],["mov",22,"work"],["bl",36,"memset"],["bl",54,"ctx_new"],["bl",68,"scene_init"],["bl",78,"root_new"],["bl",90,"fade"],["bl",94,"prev_scene"],["bl",98,"request_scene"]]},{"name":"h1","lo":268504124,"len":150,"crc":3741353719,"fix":[["mov",4,"work"],["bl",14,"scene_tick"],["mov",22,"work"],["mov",38,"work"],["bl",56,"L:state"],["mov",62,"work"],["bl",78,"ctx_update"],["bl",100,"held"],["mov",108,"work"],["bl",122,"set_state"],["mov",128,"work"]]},{"name":"h2","lo":268503920,"len":22,"crc":1653926826,"fix":[["mov",2,"work"],["bl",14,"ctx_draw"]]},{"name":"h3","lo":268503944,"len":70,"crc":2479238094,"fix":[["mov",4,"work"],["mov",18,"work"],["bl",32,"root_free"],["bl",42,"ctx_free"],["bl",50,"scene_exit"],["bl",58,"free"]]},{"name":"state","lo":268636956,"len":1652,"crc":3378560288,"fix":[["mov",4,"work"],["bl",184,"idle_reset"],["bl",190,"idle_set"],["mov",194,"work"],["elem",214,1,1227],["bl",218,"L:intro"],["bl",230,"set_state"],["bl",236,"idle_reset"],["bl",244,"idle_set"],["mov",250,"fade"],["bl",272,"fade2"],["mov",276,"work"],["bl",290,"set_state"],["mov",296,"work"],["mov",312,"work"],["bl",338,"held"],["bl",348,"held"],["bl",362,"sound"],["mov",368,"work"],["mov",386,"work"],["mov",404,"work"],["bl",418,"set_state"],["bl",434,"fade2"],["mov",444,"work"],["mov",460,"work"],["bl",478,"obj_free"],["mov",492,"work"],["bl",514,"group_new"],["elem",538,2,1228],["bl",542,"make_elem"],["elem",560,2,1229],["bl",564,"make_elem"],["mov",586,"T:anim_cb"],["bl",594,"anim_set_cb"],["mov",608,"T:hand"],["elem",622,2,1235],["bl",626,"make_elem"],["elem",650,2,1239],["bl",654,"make_elem"],["elem",678,2,1240],["bl",682,"make_elem"],["elem",706,2,1241],["bl",710,"make_elem"],["mov",730,"T:gauge"],["elem",744,2,1242],["bl",748,"make_elem"],["mov",760,"T:digits"],["elem",772,2,1244],["bl",778,"make_elem"],["elem",796,2,1245],["bl",800,"make_text"],["bl",840,"fade2"],["bl",854,"set_state"],["mov",860,"work"],["mov",878,"work"],["mov",898,"work"],["bl",912,"set_state"],["mov",918,"work"],["bl",932,"set_state"],["bl",942,"anim_done"],["bl",954,"sound"],["mov",958,"work"],["bl",972,"wait"],["bl",986,"set_state"],["mov",994,"work"],["bl",1038,"lerp"],["bl",1072,"lerp"],["bl",1098,"colour"],["bl",1118,"wait"],["bl",1132,"set_state"],["bl",1138,"anim_done"],["mov",1148,"work"],["mov",1164,"work"],["bl",1182,"obj_free"],["mov",1196,"work"],["bl",1218,"group_new"],["elem",1242,2,1228],["bl",1246,"make_elem"],["elem",1264,2,1246],["bl",1268,"make_elem"],["mov",1290,"T:anim_cb"],["bl",1298,"anim_set_cb"],["bl",1320,"set_state"],["bl",1328,"anim_done"],["mov",1336,"work"],["mov",1354,"work"],["bl",1368,"wait"],["bytes",1372,"0a20"],["bl",1374,"add_happy"],["bl",1386,"set_state"],["mov",1394,"work"],["mov",1410,"work"],["bl",1428,"obj_free"],["mov",1442,"work"],["bl",1464,"group_new"],["elem",1488,2,1228],["bl",1492,"make_elem"],["elem",1510,2,1247],["bl",1514,"make_elem"],["mov",1536,"T:anim_cb"],["bl",1544,"anim_set_cb"],["bl",1562,"wait"],["bl",1576,"set_state"],["bl",1582,"anim_done"],["mov",1590,"work"],["bl",1608,"prev_scene"],["bl",1612,"request_scene"],["mov",1616,"work"],["bl",1630,"set_state"],["bl",1640,"die"]]},{"name":"intro","lo":268570468,"len":142,"crc":119412369,"fix":[["bl",26,"obj_free"],["mov",38,"work"],["bl",66,"make_elem"],["mov",106,"T:anim_cb"],["bl",116,"anim_set_cb"],["bl",134,"fade2"]]},{"name":"hand","lo":268783120,"len":1366,"crc":462329926,"fix":[["mov",68,"work"],["mov",96,"work"],["elem",142,0,1236],["bl",146,"elem_x"],["elem",186,0,1238],["bl",190,"elem_x"],["mov",248,"work"],["mov",306,"work"],["bl",346,"held"],["elem",366,0,1237],["bl",370,"elem_x"],["mov",382,"work"],["bl",410,"move_to"],["bl",418,"sound"],["bl",450,"held"],["elem",470,0,1235],["bl",474,"elem_x"],["mov",486,"work"],["bl",514,"move_to"],["bl",522,"sound"],["mov",572,"work"],["mov",586,"T:hand_anim_cb"],["bl",594,"obj_set_cb"],["elem",614,2,1234],["bl",622,"make_elem"],["mov",644,"T:anim_cb"],["bl",652,"anim_set_cb"],["bl",672,"sound"],["bl",694,"sound"],["mov",698,"work"],["elem",742,0,1235],["bl",748,"elem_x"],["elem",756,0,1237],["bl",762,"elem_x"],["bl",794,"ldiv"],["bl",804,"elem_y"],["bl",816,"elem_y"],["bl",850,"isqrt"],["bl",872,"elem_y"],["bl",886,"set_pos"],["mov",890,"work"],["mov",912,"work"],["mov",936,"work"],["mov",970,"work"],["mov",990,"work"],["mov",1038,"work"],["mov",1084,"work"],["mov",1136,"work"],["mov",1160,"work"],["mov",1196,"work"],["mov",1210,"T:hand_anim_cb"],["bl",1218,"obj_set_cb"],["bl",1232,"G:eadd"],["bl",1254,"make_elem"],["mov",1276,"T:anim_cb"],["bl",1284,"anim_set_cb"],["mov",1294,"work"],["mov",1318,"work"],["mov",1338,"work"]]},{"name":"gauge","lo":268734812,"len":122,"crc":3359191350,"fix":[["elem",20,0,1242],["bl",26,"elem_x"],["elem",34,0,1243],["bl",38,"elem_x"],["bl",50,"elem_x"],["mov",72,"work"],["bl",108,"set_pos"]]},{"name":"digits","lo":268832472,"len":208,"crc":2664565749,"fix":[["bl",46,"obj_a"],["mov",54,"work"],["mov",68,"L:fmt"],["bl",76,"set_text"],["mov",82,"work"],["mov",118,"work"],["bl",150,"obj_b"],["bl",158,"obj_a"],["mov",170,"L:fmt"],["bl",178,"set_text"],["bl",188,"obj_b"]]},{"name":"anim_cb","lo":268438596,"len":144,"crc":1752216322,"fix":[["bytes",32,"0398c169887d0322104002221043887513e0"],["mov",60,"work"],["mov",114,"work"]]},{"name":"hand_anim_cb","lo":268721712,"len":38,"crc":2513695072,"fix":[]}],"glue":{"hex":"00f004b800f010b800f01db810b5fff0f7ff044640f20550c5f600200068503000f015f8204610bd10b540f20554c5f60024206810b1503000f06ff800f160f80021216010bd4ff602021a447047f0b5044640f20665c5f60025ae8826800021b14206da05eb41029379f02b19d00131f6e7292e01db282113e028270021b1420bda05eb4102d37903f07f03bb4201d00131f4e7013ff1d1ede731460136ae8004e005eb4102d77907f07f0705eb4102a170e770d388a380f023937147f08003d37140f20772c5f6002252f82730a36040f60802c5f6002252f82730e36040f60912c5f600225c2307fb032204f1100052f8041b40f8041b043bf9d140f60a20c5f60020394600f17bf840f60b30c5f60020394600f1f4f8f0bdf0b5044640f20665c5f60025a178e77805eb4102a388d3802388ab8040f20772c5f60022a36842f8273040f60802c5f60022e36842f8273040f60912c5f600225c2307fb032204f1100050f8041b42f8041b043bf9d1f0bd","fix":[["bl",14,"L:h0"],["mov",20,"work"],["mov",42,"work"],["bl",60,"L:h3"],["mov",82,"slot_map"],["imm8",114,"banks"],["imm8",118,"banks-1"],["imm8",122,"banks-1"],["mov",194,"ptr_list"],["mov",208,"img_tbl"],["mov",222,"bank_tbl"],["mov",252,"elemdb"],["bl",262,"reg_elem"],["mov",266,"imgdb"],["bl",276,"reg_img"],["mov",286,"slot_map"],["mov",310,"ptr_list"],["mov",324,"img_tbl"],["mov",338,"bank_tbl"]]},"stub":{"hex":"47f67771884201d0fff0fabf40f20221c5f6002109780139082988bf012140f20330c5f6002000eb41107047","fix":[["b",8,"get_text"],["mov",12,"lang_var"],["mov",30,"L:glyphs"]]}};
+const $ = (id) => document.getElementById(id);
+const say = (el, cls, text) => { el.className = 'st' + (cls ? ' ' + cls : ''); el.textContent = text; };
+const F = { t: null, m: null, d: null };      // target, mylab, tropical/glacier: { name, rom, pet, gp }
+let url = null;
+
+async function load(input) {
+  const f = input.files[0]; if (!f) return null;
+  const rom = new Uint8Array(await f.arrayBuffer());
+  return { name: f.name, rom, pet: PET.inspect(rom), gp: GP.inspect(rom, GP_P) };
+}
+// what the page can do with what is loaded. no dom in here
+function plan(F, want) {
+  const p = { target: null, pet: 'none', peach: 'none', steps: [], why: '' };
+  const t = F.t;
+  if (!t) { p.why = 'Pick the ROM to patch first.'; return p; }
+  if (!t.pet.edition) { p.target = t.pet.donor ? 'That is a MyLab dump. It goes in the PET box below.' : 'This is not a 16 MB Tamagotchi Paradise dump.'; p.why = 'The ROM to patch is not usable.'; return p; }
+  // pet: add | update | have (same version inside) | newer
+  p.pet = !t.pet.installed ? 'add' : t.pet.installed < PET.VERSION ? 'update' : t.pet.installed === PET.VERSION ? 'have' : 'newer';
+  // peach: add | have | builtin (tropical / glacier) | no (neon, or code this tool does not know)
+  p.peach = t.gp.ok && t.gp.installed ? 'have' : t.gp.ok && t.gp.donor ? 'builtin' : t.gp.ok && t.gp.family ? 'add' : 'no';
+  const need = [];
+  if (want.peach && p.peach === 'add') { if (F.d && F.d.gp.ok && F.d.gp.donor) p.steps.push('peach'); else need.push('a Tropical or Glacier dump'); }
+  if (want.pet && (p.pet === 'add' || p.pet === 'update')) { if (F.m && F.m.pet.donor) p.steps.push('pet'); else need.push('a MyLab dump'); }
+  if (want.petrm && p.pet === 'have') p.steps.push('petrm');
+  if (need.length) { p.steps = []; p.why = 'Still needed: ' + need.join(' and ') + '.'; }
+  else if (!p.steps.length) p.why = 'Nothing to do: tick something this ROM does not have yet.';
+  return p;
+}
+function refresh() {
+  const p = plan(F, { pet: $('pet').checked, peach: $('peach').checked, petrm: $('petrm').checked }), t = F.t;
+  if (!t) say($('st'), '', '');
+  else if (p.target) say($('st'), 'bad', p.target);
+  else say($('st'), 'ok', 'Looks good: ' + t.pet.label + (p.pet !== 'add' ? ', PET version ' + t.pet.installed + ' inside' : '') + (p.peach === 'have' ? ', Golden Peach inside' : ''));
+  const known = t && !p.target;
+  // pet
+  const canPet = !known || p.pet === 'add' || p.pet === 'update';
+  $('pet').disabled = !canPet; $('pbox').hidden = !canPet || !$('pet').checked; $('prmbox').hidden = !(known && p.pet === 'have');
+  say($('pnote'), '', !known ? '' : p.pet === 'update' ? 'This ROM has an older PET (version ' + t.pet.installed + '). It will be updated.'
+    : p.pet === 'have' ? 'Already in this ROM.' : p.pet === 'newer' ? 'This ROM has a newer PET than this page knows. Left alone.' : '');
+  if (F.m) say($('sm'), F.m.pet.donor ? 'ok' : 'bad', F.m.pet.donor ? 'Looks good: MyLab' : 'This is not a MyLab dump' + (F.m.pet.label ? ' (it looks like ' + F.m.pet.label + ').' : '.'));
+  else say($('sm'), '', '');
+  // peach
+  const canPeach = !known || p.peach === 'add';
+  $('peach').disabled = !canPeach; $('gbox').hidden = !canPeach || !$('peach').checked;
+  say($('gnote'), '', !known ? '' : p.peach === 'have' ? 'Already in this ROM.' : p.peach === 'builtin' ? 'Tropical and Glacier have Golden Peaches built in.'
+    : p.peach === 'no' ? (t.pet.edition === 7 ? 'Not available for Neon Planets.' : 'Not available: this firmware is not one the Golden Peach patch knows.') : '');
+  if (F.d) { const ok = F.d.gp.ok && F.d.gp.donor; say($('sd'), ok ? 'ok' : 'bad', ok ? 'Looks good: ' + F.d.gp.label : 'The donor has to be Tropical or Glacier' + (F.d.pet.label ? ' (this looks like ' + F.d.pet.label + ').' : '.')); }
+  else say($('sd'), '', '');
+  $('go').disabled = !p.steps.length; $('go').textContent = p.steps.length === 1 && p.steps[0] === 'petrm' ? 'Remove PET' : 'Patch ROM';
+  say($('why'), '', p.steps.length ? '' : p.why);
+  return p;
+}
+for (const [id, k] of [['ft', 't'], ['fm', 'm'], ['fd', 'd']]) $(id).addEventListener('change', async (e) => {
+  F[k] = null; try { F[k] = await load(e.target); } catch (err) { F[k] = null; }
+  if (k === 't') $('petrm').checked = false;
+  $('log').hidden = true; $('dl').hidden = true; refresh();
+});
+for (const id of ['pet', 'peach', 'petrm']) $(id).addEventListener('change', refresh);
+$('go').addEventListener('click', () => {
+  const log = $('log'), dl = $('dl'), p = refresh(); log.hidden = false; dl.hidden = true;
+  const lines = []; let rom = F.t.rom, tag = '';
+  try {
+    for (const s of p.steps) {
+      let r;
+      if (s === 'peach') { r = GP.apply(rom, F.d.rom, GP_P, GP_H, { odds: $('odds').checked }); lines.push('Golden Peach:'); tag += '_peach'; }
+      else if (s === 'pet') { r = PET.apply(rom, F.m.rom, PET_P, PET_R); lines.push('PET:'); tag += '_pet'; }
+      else { r = PET.remove(rom, PET_P); lines.push('PET:'); tag += '_nopet'; }
+      r.log.forEach((l) => lines.push('  ' + l)); rom = r.rom;
+    }
+    log.textContent = lines.join('\n') + '\nDone.';
+    if (url) URL.revokeObjectURL(url);
+    url = URL.createObjectURL(new Blob([rom], { type: 'application/octet-stream' }));
+    const name = F.t.name.replace(/\.bin$/i, '') + tag + '.bin';
+    dl.href = url; dl.download = name; dl.textContent = 'Download ' + name; dl.hidden = false;
+  } catch (e) {
+    const known = e instanceof GP.GpError || e instanceof PET.PetError;
+    log.textContent = lines.concat([(known ? 'Could not patch: ' : 'Unexpected error: ') + e.message, 'Nothing was written.']).join('\n');
+  }
+});
+refresh();
+</script>
+</body>
+</html>
