@@ -1,4 +1,4 @@
-# Tamagotchi Paradise Patcher
+# Peachy Petting Paradise Patcher
 
 A browser tool to allow you to patch new features into your Tamagotchi Paradise ROMs.
 
