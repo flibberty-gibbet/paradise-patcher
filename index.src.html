@@ -100,6 +100,13 @@
       <li>This tool was developed with the assistance of AI, with human oversight and testing.</li>
     </ul>
   </div>
+  <div class="card">
+    <strong>Changelog</strong>
+    <ul>
+      <li><strong>2026-12-20, Golden Peach evolution fix (beta).</strong> On Land, Water, Sky and Jade Forest, eating a Golden Peach took the scribble away but evolution still counted the care mistake. Now evolution only counts the care mistakes that are left, the same way Tropical and Glacier do it. Already patched your ROM? Put the patched ROM in step 1 and it gets updated, no donor needed. Your save is not touched. Beta: this was checked against the firmware code and in automated tests, but a full evolution after eating peaches has not been watched on a device yet. Please report how it goes on GitHub.</li>
+      <li><strong>2026-12-12.</strong> First release: petting minigame and Golden Peach.</li>
+    </ul>
+  </div>
   <footer>Unofficial fan tool, GPL-3.0. Not affiliated with Bandai. Credits: <a href="https://github.com/GMMan/tama-para-research/">GMMan (tama-para-research)</a>, <a href="https://mameise.github.io/Paramix-Studio/">mameise (Paramix Studio)</a>, <a href="https://x43x61x69.github.io/ParaLab/">x43x61x69 (Paralab)</a>. <a href="https://github.com/flibberty-gibbet/paradise-patcher">Source code and issue reports on GitHub</a>.</footer>
 </main>
 <script>/*GP*/</script>
@@ -125,9 +132,10 @@ function plan(F, want) {
   if (!t.pet.edition) { p.target = t.pet.donor ? 'That is a MyLab dump. It goes in the PET box below.' : 'This is not a 16 MB Tamagotchi Paradise dump.'; p.why = 'The ROM to patch is not usable.'; return p; }
   // pet: add | update | have (same version inside) | newer
   p.pet = !t.pet.installed ? 'add' : t.pet.installed < PET.VERSION ? 'update' : t.pet.installed === PET.VERSION ? 'have' : 'newer';
-  // peach: add | have | builtin (tropical / glacier) | no (neon, or code this tool does not know)
-  p.peach = t.gp.ok && t.gp.installed ? 'have' : t.gp.ok && t.gp.donor ? 'builtin' : t.gp.ok && t.gp.family ? 'add' : 'no';
+  // peach: add | update (older patch inside, no donor needed) | have | builtin (tropical / glacier) | no (neon, or code this tool does not know)
+  p.peach = t.gp.ok && t.gp.installed ? (t.gp.upgrade ? 'update' : 'have') : t.gp.ok && t.gp.donor ? 'builtin' : t.gp.ok && t.gp.family ? 'add' : 'no';
   const need = [];
+  if (want.peach && p.peach === 'update') p.steps.push('peach');
   if (want.peach && p.peach === 'add') { if (F.d && F.d.gp.ok && F.d.gp.donor) p.steps.push('peach'); else need.push('a Tropical or Glacier dump'); }
   if (want.pet && (p.pet === 'add' || p.pet === 'update')) { if (F.m && F.m.pet.donor) p.steps.push('pet'); else need.push('a MyLab dump'); }
   if (want.petrm && p.pet === 'have') p.steps.push('petrm');
@@ -139,7 +147,7 @@ function refresh() {
   const p = plan(F, { pet: $('pet').checked, peach: $('peach').checked, petrm: $('petrm').checked }), t = F.t;
   if (!t) say($('st'), '', '');
   else if (p.target) say($('st'), 'bad', p.target);
-  else say($('st'), 'ok', 'Looks good: ' + t.pet.label + (p.pet !== 'add' ? ', PET version ' + t.pet.installed + ' inside' : '') + (p.peach === 'have' ? ', Golden Peach inside' : ''));
+  else say($('st'), 'ok', 'Looks good: ' + t.pet.label + (p.pet !== 'add' ? ', PET version ' + t.pet.installed + ' inside' : '') + (p.peach === 'have' || p.peach === 'update' ? ', Golden Peach inside' : ''));
   const known = t && !p.target;
   // pet
   const canPet = !known || p.pet === 'add' || p.pet === 'update';
@@ -149,9 +157,10 @@ function refresh() {
   if (F.m) say($('sm'), F.m.pet.donor ? 'ok' : 'bad', F.m.pet.donor ? 'Looks good: MyLab' : 'This is not a MyLab dump' + (F.m.pet.label ? ' (it looks like ' + F.m.pet.label + ').' : '.'));
   else say($('sm'), '', '');
   // peach
-  const canPeach = !known || p.peach === 'add';
-  $('peach').disabled = !canPeach; $('gbox').hidden = !canPeach || !$('peach').checked;
-  say($('gnote'), '', !known ? '' : p.peach === 'have' ? 'Already in this ROM.' : p.peach === 'builtin' ? 'Tropical and Glacier have Golden Peaches built in.'
+  const canPeach = !known || p.peach === 'add' || p.peach === 'update';
+  $('peach').disabled = !canPeach; $('gbox').hidden = !canPeach || !$('peach').checked || p.peach === 'update';
+  say($('gnote'), '', !known ? '' : p.peach === 'update' ? 'This ROM has an older Golden Peach patch. It will be updated with the evolution fix (beta). No donor needed.'
+    : p.peach === 'have' ? 'Already in this ROM.' : p.peach === 'builtin' ? 'Tropical and Glacier have Golden Peaches built in.'
     : p.peach === 'no' ? (t.pet.edition === 7 ? 'Not available for Neon Planets.' : 'Not available: this firmware is not one the Golden Peach patch knows.') : '');
   if (F.d) { const ok = F.d.gp.ok && F.d.gp.donor; say($('sd'), ok ? 'ok' : 'bad', ok ? 'Looks good: ' + F.d.gp.label : 'The donor has to be Tropical or Glacier' + (F.d.pet.label ? ' (this looks like ' + F.d.pet.label + ').' : '.')); }
   else say($('sd'), '', '');
@@ -171,7 +180,7 @@ $('go').addEventListener('click', () => {
   try {
     for (const s of p.steps) {
       let r;
-      if (s === 'peach') { r = GP.apply(rom, F.d.rom, GP_P, GP_H, { odds: $('odds').checked }); lines.push('Golden Peach:'); tag += '_peach'; }
+      if (s === 'peach') { r = GP.apply(rom, F.d ? F.d.rom : undefined, GP_P, GP_H, { odds: $('odds').checked }); lines.push('Golden Peach:'); tag += '_peach'; }
       else if (s === 'pet') { r = PET.apply(rom, F.m.rom, PET_P, PET_R); lines.push('PET:'); tag += '_pet'; }
       else { r = PET.remove(rom, PET_P); lines.push('PET:'); tag += '_nopet'; }
       r.log.forEach((l) => lines.push('  ' + l)); rom = r.rom;

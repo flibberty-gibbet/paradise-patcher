@@ -9,7 +9,7 @@
 'use strict';
 
 const ASSET = 0x111000, XIPF = 0x11000, XIP = 0x10000000, ARC2 = 0x32435241;
-const MAGIC = 0x48435047, VERSION = 1;          // 'GPCH'
+const MAGIC = 0x48435047, VERSION = 2;          // 'GPCH'. 2: evolution reads the scribble count
 const PAGES = [0x104000, 0x103000, 0x102000, 0x101000, 0x105000, 0x106000, 0x100000];   // helper page candidates
 const ITEM = 6048, REC = 46, PART = 66;
 
@@ -116,10 +116,34 @@ function matchFamily(rom, P) {
 }
 const isDonor = (rom, P) => P.donor.checks.every((c) => hex(rom, XIPF + c.off, c.orig.length / 2) === c.orig);
 function findInstall(rom) { for (let p = XIPF; p < ASSET; p += 0x1000) if (u32(rom, p) === MAGIC) return { page: p, version: u32(rom, p + 4) }; return null; }
+const FAMID = { gen1: 1, jade: 2 }, NSITES = 14;
+// family of an older install that can be brought up to date: helper says which, the 'fix' sites are still stock
+function oldInstall(rom, P, inst) {
+  if (!inst || inst.version >= VERSION) return null;
+  const k = Object.keys(P.families).find((f) => FAMID[f] === u32(rom, inst.page + 8));
+  if (!k || !P.families[k].sites.every((s) => s.kind !== 'fix' || hex(rom, XIPF + s.off, s.orig.length / 2) === s.orig)) return null;
+  return k;
+}
 function inspect(rom, P) {
   let a; try { a = open(rom); } catch (e) { return { ok: false, why: e.message }; }
-  const inst = findInstall(rom), fam = matchFamily(rom, P), donor = isDonor(rom, P);
-  return { ok: true, installed: inst, family: fam ? fam.family : null, label: fam ? P.families[fam.family].label : donor ? P.donor.label : null, donor, free: a.limit - a.end };
+  const inst = findInstall(rom), fam = matchFamily(rom, P), donor = isDonor(rom, P), old = oldInstall(rom, P, inst);
+  return { ok: true, installed: inst, upgrade: old, family: fam ? fam.family : null, label: fam ? P.families[fam.family].label : old ? P.families[old].label : donor ? P.donor.label : null, donor, free: a.limit - a.end };
+}
+// older install -> current: only the sites added since, no donor needed
+function upgrade(target, P, H, inst, k) {
+  const out = target.slice(), F = P.families[k], tab = inst.page + H.sites, todo = [];
+  let e = 0; while (e < NSITES && u32(out, tab + 16 * e)) e++;
+  for (const s of F.sites.filter((s) => s.kind === 'fix')) {
+    const fo = XIPF + s.off, n = s.orig.length / 2;
+    if (hex(out, fo, n) !== s.orig) fail('code at ' + s.id + ' is not what we expect');
+    if (e >= NSITES) fail('no room left in the helper page to note the change');
+    todo.push([fo, unhex(s.new), tab + 16 * e++]);
+  }
+  for (const [fo, nb, at] of todo) { w32(out, at, fo); w32(out, at + 4, nb.length); out.set(out.subarray(fo, fo + nb.length), at + 8); out.set(nb, fo); }
+  w32(out, inst.page + 4, VERSION);
+  const log = ['older Golden Peach patch found (version ' + inst.version + '), brought up to version ' + VERSION,
+    todo.length + ' code sites: evolution now counts the care mistakes that are left'];
+  return { rom: out, log, family: k, label: F.label, page: inst.page, upgraded: true };
 }
 
 // ---------------------------------------------------------------- thumb branches
@@ -225,7 +249,12 @@ function textAppend(t, ws) {
 function apply(target, donor, P, H, opt) {
   opt = Object.assign({ odds: true }, opt || {});
   const log = [];
-  if (findInstall(target)) fail('this ROM already has the Golden Peach patch');
+  const inst = findInstall(target);
+  if (inst) {
+    const k = oldInstall(target, P, inst);
+    if (!k) fail(inst.version >= VERSION ? 'this ROM already has the Golden Peach patch' : 'this ROM has an older Golden Peach patch that cannot be updated here, start from the unpatched ROM');
+    return upgrade(target, P, H, inst, k);
+  }
   if (isDonor(target, P)) fail('the ROM to patch is a Tropical/Glacier one, it already has Golden Peaches');
   const m = matchFamily(target, P); if (!m) fail('unknown firmware in the ROM to patch (not stock Land / Water / Sky / Jade Forest, or other mods moved the code we hook)');
   if (!isDonor(donor, P)) fail('the donor has to be a Tropical or Glacier dump');
@@ -284,11 +313,12 @@ function apply(target, donor, P, H, opt) {
 
   // --- hooks: everything checked first, then written
   const sites = F.sites.filter((s) => opt.odds || s.kind !== 'bytes'), todo = [];
+  if (sites.length > NSITES) fail('too many sites for the helper page');
   sites.forEach((s, i) => {
     const fo = XIPF + s.off, pc = XIP + s.off, n = s.orig.length / 2;
     if (hex(out, fo, n) !== s.orig) fail('code at ' + s.id + ' is not what we expect');
     let nb;
-    if (s.kind === 'bytes') nb = unhex(s.new);
+    if (s.kind === 'bytes' || s.kind === 'fix') nb = unhex(s.new);
     else {
       const to = base + H.entries[s.entry];
       if (s.kind === 'bl') { if (decBl(out, fo, pc) === null) fail(s.id + ' is not a call'); nb = encBl(pc, to); if (decBl(nb, 0, pc) !== to) fail('bl encoder is off'); }

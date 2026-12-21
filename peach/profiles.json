@@ -65,6 +65,27 @@
      "kind": "bl",
      "orig": "d5f76dfa",
      "entry": "hchain_b"
+    },
+    {
+     "id": "evo1",
+     "off": 57982,
+     "kind": "fix",
+     "orig": "8078",
+     "new": "c07d"
+    },
+    {
+     "id": "evo2",
+     "off": 58022,
+     "kind": "fix",
+     "orig": "8078",
+     "new": "c07d"
+    },
+    {
+     "id": "evo3",
+     "off": 58040,
+     "kind": "fix",
+     "orig": "8078",
+     "new": "c07d"
     }
    ],
    "slots": {
@@ -190,6 +211,27 @@
      "kind": "bl",
      "orig": "d3f71bfb",
      "entry": "hchain_b"
+    },
+    {
+     "id": "evo1",
+     "off": 58596,
+     "kind": "fix",
+     "orig": "8078",
+     "new": "c07d"
+    },
+    {
+     "id": "evo2",
+     "off": 58636,
+     "kind": "fix",
+     "orig": "8078",
+     "new": "c07d"
+    },
+    {
+     "id": "evo3",
+     "off": 58654,
+     "kind": "fix",
+     "orig": "8078",
+     "new": "c07d"
     }
    ],
    "slots": {

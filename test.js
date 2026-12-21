@@ -1,5 +1,5 @@
 // runs the built page's scripts headless with a fake DOM and compares what it would download with the cli patchers
-//   node test.js <dir with the stock dumps> <mylab rom>
+//   node test.js <dir with the stock dumps> <mylab rom>      (PEACH_V1=<land rom with the old peach patch> adds the update checks)
 const fs = require('fs'), vm = require('vm'), path = require('path'), cp = require('child_process'), os = require('os');
 const [DIR, MYLAB] = process.argv.slice(2);
 const ROM = { jade: 'Tamagotchi_Paradise_Jade_Forest.BIN', land: 'Tamagotchi_Paradise_Land_MX25L12835F.bin', glacier: 'Tamagotchi_Paradise_Glacier.bin',
@@ -77,6 +77,15 @@ const same = (buf, f) => !!buf && buf.equals(fs.readFileSync(P(f)));
   if (process.env.PET_V2) {     // a rom patched with the old v2 patcher
     p = page(); await p.pick('ft', process.env.PET_V2); await p.pick('fm', 'mylab'); p.tick('peach', false);
     check('v2 rom: update == fresh v3', same(p.go(), pet('jade')), p.el('pnote').textContent);
+  }
+  if (process.env.PEACH_V1) {   // a land rom patched before the evolution fix (helper version 1)
+    p = page(); await p.pick('ft', process.env.PEACH_V1); p.tick('pet', false);
+    check('old peach rom: update offered, no donor needed', !p.el('go').disabled && p.el('gbox').hidden && /updated/.test(p.el('gnote').textContent), p.el('gnote').textContent);
+    const up = p.go();
+    check('old peach rom: update == fresh peach', same(up, peach('land')), p.el('dl').download);
+    const f = path.join(tmp, 'up.bin'); fs.writeFileSync(f, up);
+    p = page(); await p.pick('ft', f); p.tick('pet', false);
+    check('updated rom: nothing to do', p.el('go').disabled && /Already in this ROM/.test(p.el('gnote').textContent), p.el('gnote').textContent);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(bad ? bad + ' FAILED' : 'all ok');
